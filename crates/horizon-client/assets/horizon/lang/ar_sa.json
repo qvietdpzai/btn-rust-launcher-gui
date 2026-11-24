@@ -211,7 +211,7 @@
   "Mesh data sent to the GPU per frame. Lower is smoother while loading.": "يتم إرسال بيانات الشبكة إلى وحدة معالجة الرسومات لكل إطار. الجزء السفلي أكثر سلاسة أثناء التحميل.",
   "Frame rate and frame times over the game, with a graph.": "معدل الإطارات وأوقات الإطار خلال اللعبة، مع رسم بياني.",
   "horizon.multiplayer.finding_friend": "البحث عن عالم صديقك...",
-  "horizon.multiplayer.not_signed_in": "هذا الخادم في وضع الاتصال بالإنترنت. قم بتسجيل الدخول باستخدام حساب Microsoft الخاص بك في Horizon Launcher للانضمام إليه.",
+  "horizon.multiplayer.not_signed_in": "هذا الخادم في وضع الاتصال بالإنترنت. قم بتسجيل الدخول باستخدام حساب Microsoft الخاص بك في BTN Rust Launcher للانضمام إليه.",
   "horizon.multiplayer.invalid_address": "عنوان الخادم غير صالح: %s",
   "horizon.multiplayer.connected_friend_direct": "تواصل مباشرة مع صديقك..",
   "horizon.multiplayer.connected_friend_relay": "متصل بصديقك من خلال التتابع...",

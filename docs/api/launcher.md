@@ -1,6 +1,6 @@
 # Launcher API
 
-What a player's agent, a script or a pack maker can do with `horizon-launcher`: install and run versions, manage
+What a player's agent, a script or a pack maker can do with `btn-rust-launcher`: install and run versions, manage
 accounts, settings, mods, modpacks and hosted servers, from a terminal or over MCP. The launcher itself:
 [launcher/README.md](../../launcher/README.md).
 
@@ -18,10 +18,10 @@ the MCP server is off.
 
 ## Guide
 
-1. `horizon-launcher versions`, `horizon-launcher install latest`, `horizon-launcher play`.
-2. Modpacks: `horizon-launcher modpack import <file>`, then `modpack port` and `modpack play`
+1. `btn-rust-launcher versions`, `btn-rust-launcher install latest`, `btn-rust-launcher play`.
+2. Modpacks: `btn-rust-launcher modpack import <file>`, then `modpack port` and `modpack play`
    ([modpacks.md](../modpacks.md)).
-3. For an agent: `horizon-launcher agent-config` prints how to connect a client to `horizon-launcher mcp`.
+3. For an agent: `btn-rust-launcher agent-config` prints how to connect a client to `btn-rust-launcher mcp`.
 
 ## Reference
 
@@ -31,9 +31,9 @@ and its MCP tool.
 ## Examples
 
 ```sh
-horizon-launcher versions --installed --json
-horizon-launcher mods search minimap --kind mod --json
-horizon-launcher servers create --name "Weekend" --player Alex --json
+btn-rust-launcher versions --installed --json
+btn-rust-launcher mods search minimap --kind mod --json
+btn-rust-launcher servers create --name "Weekend" --player Alex --json
 ```
 
 ## Stability

@@ -1,5 +1,5 @@
 //! The Wardrobe page (top bar, between Servers and Versions), in the glass look, shown when the
-//! cosmetics service has a founder set to show (`horizon_launcher::shop`, `watch_shop`), or with
+//! cosmetics service has a founder set to show (`btn_rust_launcher::shop`, `watch_shop`), or with
 //! `HORIZON_COSMETICS=1`: the signed-in Microsoft account's skin wearing its items in 3D
 //! (`viewer`: drag to turn, scroll to zoom, a hovered card tries its item on), a
 //! row per slot, what the account owns for the chosen slot, the purchase history, one plain button
@@ -12,13 +12,13 @@
 //!
 //! It opens on the outfit kept on disk (`wardrobe::Saved`), so it shows offline and when the
 //! service fails; a change shows at once and waits on disk until the service takes it. The talking
-//! is `horizon_launcher::wardrobe`'s, on a background thread.
+//! is `btn_rust_launcher::wardrobe`'s, on a background thread.
 use super::*;
 use crate::glass_ui as ui;
 use gpui::RenderImage;
 use horizon_cosmetics::prefs::{self, Others, Prefs};
 use horizon_cosmetics::{Item, Slot, Texture};
-use horizon_launcher::wardrobe::{Catalogue, Change, ClaimState, Error, Saved, Service, Session};
+use btn_rust_launcher::wardrobe::{Catalogue, Change, ClaimState, Error, Saved, Service, Session};
 use horizon_theme::glass::{fill, ink, radius};
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -96,7 +96,7 @@ fn dir() -> std::path::PathBuf {
 
 /// The game language whose item names the launcher's language reads.
 fn game_language() -> &'static str {
-    match horizon_launcher::i18n::current().code() {
+    match btn_rust_launcher::i18n::current().code() {
         "fr" => "fr_fr",
         "de" => "de_de",
         _ => "en_us",
@@ -108,7 +108,7 @@ fn game_language() -> &'static str {
 fn skin(account: &account::Account) -> Option<(Arc<Texture>, bool)> {
     let (url, model) = account.skin.as_ref()?;
     let png =
-        horizon_launcher::heads::cached_skin(url, &backend::data_dir().join("profile-heads"))?;
+        btn_rust_launcher::heads::cached_skin(url, &backend::data_dir().join("profile-heads"))?;
     Some((skin_texture(&png)?, model == "slim"))
 }
 
@@ -456,7 +456,7 @@ impl Launcher {
             .and_then(|w| w.saved.me.as_ref())
             .map(|m| &m.claim)
             .or(self.shop_kept.as_ref());
-        horizon_launcher::shop::in_top_bar(
+        btn_rust_launcher::shop::in_top_bar(
             horizon_cosmetics::forced(),
             self.shop_status.as_ref(),
             own,
@@ -697,7 +697,7 @@ impl Launcher {
     /// `HORIZON_WARDROBE_STATE=offline|failed|empty|no_paddle` shows that state instead, and
     /// `HORIZON_COSMETICS_CATALOGUE=<file>` the shop of a saved `GET /v1/catalogue`.
     pub(super) fn wardrobe_preview(&mut self) {
-        use horizon_launcher::wardrobe::{Claim, Entry, Me, Purchase};
+        use btn_rust_launcher::wardrobe::{Claim, Entry, Me, Purchase};
         let Some(dir) = std::env::var_os("HORIZON_COSMETICS_LOCAL") else {
             return;
         };

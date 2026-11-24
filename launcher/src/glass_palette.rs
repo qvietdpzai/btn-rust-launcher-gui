@@ -9,8 +9,8 @@
 use super::line_edit::{self, Key, LineEdit};
 use super::*;
 use crate::glass_ui::{self as ui, white};
-use horizon_launcher::browser::Project;
-use horizon_launcher::instances::Kind as InstanceKind;
+use btn_rust_launcher::browser::Project;
+use btn_rust_launcher::instances::Kind as InstanceKind;
 use horizon_theme::glass::ink;
 use std::path::PathBuf;
 

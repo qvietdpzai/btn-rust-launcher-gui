@@ -1,7 +1,7 @@
 //! Data collection in the window: the question asked once (and again when what is collected
-//! changes), and its section in Settings. Everything goes through `horizon_launcher::telemetry`.
+//! changes), and its section in Settings. Everything goes through `btn_rust_launcher::telemetry`.
 use super::*;
-use horizon_launcher::telemetry;
+use btn_rust_launcher::telemetry;
 use horizon_telemetry::{Choices, Consent, Kind as DataKind};
 
 /// What the window keeps about data collection.

@@ -4,7 +4,7 @@
 //! account's own player in 3D (drag to turn), with its items for a look or the pack, Buy and
 //! Gift. Nothing here asks for attention: the tab has no badge, the page never opens by itself,
 //! and a catalogue that doesn't load says so in one quiet line. Buying starts Paddle's checkout on
-//! the service and opens playhorizon.dev/shop/pay in the browser (`horizon_launcher::shop::pay_url`);
+//! the service and opens playhorizon.dev/shop/pay in the browser (`btn_rust_launcher::shop::pay_url`);
 //! no card is typed here. The founder set is claimed the same way, or at once where Paddle
 //! doesn't sell (`Claim::here`).
 //!
@@ -15,8 +15,8 @@ use super::*;
 use gpui::Hsla;
 use horizon_cosmetics::viewer::BodyMotion;
 use horizon_cosmetics::{Part, Pose, BODY};
-use horizon_launcher::shop::{self as rules, FOUNDER_SET};
-use horizon_launcher::wardrobe::{words, Me, Order, Player, Set};
+use btn_rust_launcher::shop::{self as rules, FOUNDER_SET};
+use btn_rust_launcher::wardrobe::{words, Me, Order, Player, Set};
 use std::collections::{BTreeMap, HashSet};
 
 mod buy;
@@ -1052,7 +1052,7 @@ impl Launcher {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use horizon_launcher::wardrobe::Collection;
+    use btn_rust_launcher::wardrobe::Collection;
 
     fn set(id: &str, items: &[&str], priced: bool) -> Set {
         Set {

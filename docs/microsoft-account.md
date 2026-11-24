@@ -75,7 +75,7 @@ All requests use HTTPS and JSON except the two OAuth calls (form-encoded):
 
 ## Playing without an account
 
-An account is optional. Every Play (Home, instances and packs, `horizon-launcher play`,
+An account is optional. Every Play (Home, instances and packs, `btn-rust-launcher play`,
 `modpack play`, the MCP's `play`) asks `account::launch` for the selected account's session: the
 token renewal (below) if due, then entitlements and profile. When there is no account, it can't be
 renewed (no network) or it doesn't own the game, the game starts without a session, offline, under
@@ -88,7 +88,7 @@ download the game from Mojang for that account.
 
 Decided 2026-10-27. This is the only exception to "Horizon never downloads the game", and it
 applies only on the player's machine, for an account `account::launch` just asked about. The
-launcher's "Download and prepare" (`horizon-launcher prepare --download`) fetches the pinned
+launcher's "Download and prepare" (`btn-rust-launcher prepare --download`) fetches the pinned
 version straight from Mojang (`launcher/src/mojang.rs`): the version file, the client jar,
 libraries, the asset index and the assets, each checked against the size and sha1 Mojang lists.
 They go to `minecraft/` in the launcher's data folder, and the preparation runs as usual. The
@@ -157,7 +157,7 @@ one is selected. "Sign out" deletes the account's secrets from the keychain.
 - No keychain on macOS or Windows, or `HORIZON_NO_KEYCHAIN` (the launcher's own tests): secrets
   stay in memory for the run, and the launcher says "No keychain available: you are signed in until
   the launcher closes".
-- Tokens never appear in logs, errors, `horizon-launcher` CLI output, MCP results or crash reports.
+- Tokens never appear in logs, errors, `btn-rust-launcher` CLI output, MCP results or crash reports.
   Requests are logged by endpoint name only.
 
 ## Account status and renewal
@@ -176,7 +176,7 @@ claiming it requires a full login. Unreadable keychain data is never overwritten
 If Microsoft rotates its refresh credential before Xbox/Minecraft fails, the rotated credential
 is still saved so another attempt can recover.
 
-`horizon-launcher account refresh NAME_OR_UUID` exposes the same operation (MCP:
+`btn-rust-launcher account refresh NAME_OR_UUID` exposes the same operation (MCP:
 `account_refresh`). `account list --json` includes public authentication status and token
 expiry, never tokens. `account refresh --json` returns a status object, including when renewal
 needs attention; callers inspect `state` rather than treating transport success as an online

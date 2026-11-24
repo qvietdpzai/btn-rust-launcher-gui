@@ -88,14 +88,14 @@ use gpui::{
     KeyBinding, KeyDownEvent, Menu, MenuItem, MouseDownEvent, PathPromptOptions, Pixels, Point,
     SharedString, Stateful, Subscription, Window, WindowBounds, WindowOptions,
 };
-use horizon_launcher::account::{self, Accounts, SignIn, SignInState};
-use horizon_launcher::backend::{self, Job, Msg, Release, Running, Settings, Updates};
-use horizon_launcher::build_import;
-use horizon_launcher::i18n::{self, tr, trf};
-use horizon_launcher::instances;
-use horizon_launcher::native_mods;
-use horizon_launcher::native_status;
-use horizon_launcher::telemetry;
+use btn_rust_launcher::account::{self, Accounts, SignIn, SignInState};
+use btn_rust_launcher::backend::{self, Job, Msg, Release, Running, Settings, Updates};
+use btn_rust_launcher::build_import;
+use btn_rust_launcher::i18n::{self, tr, trf};
+use btn_rust_launcher::instances;
+use btn_rust_launcher::native_mods;
+use btn_rust_launcher::native_status;
+use btn_rust_launcher::telemetry;
 use scrollbar::Scrollbar;
 use std::borrow::Cow;
 use std::collections::{HashMap, VecDeque};
@@ -140,7 +140,7 @@ impl Page {
         // recoveries are (an explicit HORIZON_LAUNCHER_PAGE still wins, for screenshots).
         page_after_startup(
             page,
-            horizon_launcher::data_location::startup_error().is_some(),
+            btn_rust_launcher::data_location::startup_error().is_some(),
         )
     }
 
@@ -326,10 +326,10 @@ struct Launcher {
     shop: wardrobe_page::Shop,
     /// The cosmetics service's last word on the founder set's window (`GET /v1/shop`): whether
     /// the top bar has the Wardrobe page with cosmetics off (`wardrobe_shown`).
-    shop_status: Option<horizon_launcher::wardrobe::Claim>,
+    shop_status: Option<btn_rust_launcher::wardrobe::Claim>,
     /// The selected account's own answer on it from its last Wardrobe visit, kept on disk (a
     /// preview the service grants it, its claim).
-    shop_kept: Option<horizon_launcher::wardrobe::Claim>,
+    shop_kept: Option<btn_rust_launcher::wardrobe::Claim>,
     /// Work the look out again on the next frame (a launcher theme put on or taken off).
     restyle: bool,
     /// Why the last picture for Home's background was refused.
@@ -408,7 +408,7 @@ struct Launcher {
     /// The instance the running game plays and when it started: its play time grows on exit.
     client_run: Option<(String, Instant)>,
     /// The running game's instance variables, for its post-exit command.
-    client_vars: horizon_launcher::launch::Vars,
+    client_vars: btn_rust_launcher::launch::Vars,
     /// Settings' Game arguments field: the line, whether it has focus, and its focus handle.
     args_input: line_edit::LineEdit,
     args_focused: bool,
@@ -457,13 +457,13 @@ struct Launcher {
     /// Modrinth projects' icon URLs (`instance_mods.rs`).
     project_icons: instance_mods::ProjectIcons,
     play_pressed: Option<Instant>,
-    /// `horizon-launcher benchmark` started this window to measure it.
+    /// `btn-rust-launcher benchmark` started this window to measure it.
     bench: Option<perf::Bench>,
     /// The Modpacks page: the imported packs (read when the page first opens), the one shown,
     /// the report's filter, and the pipeline step running now with its log.
-    packs: Vec<horizon_launcher::modpacks::Imported>,
+    packs: Vec<btn_rust_launcher::modpacks::Imported>,
     /// Modpacks installed from Horizon's registry, each its own profile.
-    registry_packs: Vec<horizon_launcher::browser::horizon::pack::Installed>,
+    registry_packs: Vec<btn_rust_launcher::browser::horizon::pack::Installed>,
     packs_loaded: Option<Instant>,
     pack_open: Option<String>,
     pack_filter: Option<horizon_port_pack::report::Status>,
@@ -499,7 +499,7 @@ struct Launcher {
     /// The name the game made up for an offline player (`horizon-player.txt`), for the top bar.
     offline_name: Option<String>,
     /// The player's servers, for the sidebar until the Servers page has read them.
-    side_servers: Vec<horizon_launcher::servers::Entry>,
+    side_servers: Vec<btn_rust_launcher::servers::Entry>,
     /// The pixel art made for this window (`art.rs`), and pictures downloaded by URL.
     sky: sky::Sky,
     /// The pixel sunset of the new design (dark appearance): its own view, so a frame of it
@@ -565,7 +565,7 @@ impl Launcher {
                 || std::env::var_os("HORIZON_LAUNCHER_DESKTOP_ENTRY").is_some())
         {
             std::thread::spawn(|| {
-                let _ = horizon_launcher::desktop::repair(backend::exe_path());
+                let _ = btn_rust_launcher::desktop::repair(backend::exe_path());
             });
         }
         let installed = backend::installed();
@@ -601,7 +601,7 @@ impl Launcher {
             checked: None,
             update_error: None,
             // The installer the last Update started could not put the new launcher in place.
-            self_update: horizon_launcher::update_handoff::take_failure()
+            self_update: btn_rust_launcher::update_handoff::take_failure()
                 .map_or(SelfUpdate::Idle, |e| SelfUpdate::Stuck(Some(e))),
             self_update_hidden: false,
             update_install: None,
@@ -756,7 +756,7 @@ impl Launcher {
             aside: while_playing::Aside::new(window.window_handle()),
             shortcuts: Default::default(),
             offline_name: offline_name(),
-            side_servers: horizon_launcher::servers::list(),
+            side_servers: btn_rust_launcher::servers::list(),
             sky: sky::Sky::default(),
             scene: cx.new(|_| scene::Scene::new()),
             sky_wake: None,
@@ -963,7 +963,7 @@ impl Launcher {
     /// Update: the window closes, the installer puts the new launcher in place and starts it.
     /// When another launcher already put it there, this one only restarts.
     fn apply_launcher_update(&mut self, cx: &mut App) {
-        match horizon_launcher::update_handoff::start_now() {
+        match btn_rust_launcher::update_handoff::start_now() {
             Ok(true) => {
                 servers_page::keep_running_through_update();
                 shut_down(cx)
@@ -1252,7 +1252,7 @@ impl Launcher {
                                     .find(|i| i.work == work)
                                     .map(|i| i.id);
                                 let applied =
-                                    horizon_launcher::modpacks::apply_profile(&mut cmd, &work);
+                                    btn_rust_launcher::modpacks::apply_profile(&mut cmd, &work);
                                 (applied, id)
                             }
                             None => {
@@ -1285,7 +1285,7 @@ impl Launcher {
                             .unwrap_or_default();
                         cmd.envs(self.client_vars.iter().map(|(k, v)| (k, v)));
                         let launch = instance.map(|i| i.launch).unwrap_or_default();
-                        let cmd = horizon_launcher::launch::wrap(cmd, &launch);
+                        let cmd = btn_rust_launcher::launch::wrap(cmd, &launch);
                         self.client_home = cmd.get_current_dir().map(|d| d.to_path_buf());
                         match backend::spawn(Job::Client, cmd, self.tx.clone()) {
                             Ok(r) => {
@@ -1324,7 +1324,7 @@ impl Launcher {
                     match result {
                         Ok(()) => {
                             if as_update.is_some()
-                                && horizon_launcher::nightly::date_of(&tag).is_some()
+                                && btn_rust_launcher::nightly::date_of(&tag).is_some()
                             {
                                 if let Err(e) = backend::mark_auto_installed(&tag) {
                                     eprintln!("Could not mark updated Nightly {tag}: {e}");
@@ -1427,7 +1427,7 @@ impl Launcher {
                     };
                     self.self_update = match result {
                         Ok(staged) => {
-                            horizon_launcher::update_handoff::set_pending(staged);
+                            btn_rust_launcher::update_handoff::set_pending(staged);
                             SelfUpdate::Ready(version)
                         }
                         Err(e) => SelfUpdate::Failed(e),
@@ -1504,7 +1504,7 @@ impl Launcher {
                                 }
                                 if let Some(i) = instances::list().into_iter().find(|i| i.id == id)
                                 {
-                                    horizon_launcher::launch::run_after_exit(
+                                    btn_rust_launcher::launch::run_after_exit(
                                         &i.launch, &i.home, &vars,
                                     );
                                 }
@@ -1735,7 +1735,7 @@ impl Launcher {
         let Some(tag) = self.selected().cloned() else {
             return;
         };
-        horizon_launcher::mojang::CANCEL.store(false, Ordering::Relaxed);
+        btn_rust_launcher::mojang::CANCEL.store(false, Ordering::Relaxed);
         // The jar the player picked comes first, then the folder they chose.
         let minecraft = self
             .settings
@@ -1846,7 +1846,7 @@ impl Launcher {
             let cmd = backend::java_game(&instance, server.as_deref(), &log).map(|mut cmd| {
                 let vars = instance.vars(cmd.get_program());
                 cmd.envs(vars.iter().map(|(k, v)| (k, v)));
-                (horizon_launcher::launch::wrap(cmd, &instance.launch), vars)
+                (btn_rust_launcher::launch::wrap(cmd, &instance.launch), vars)
             });
             let _ = tx.send(Msg::JavaGame(instance.id, instance.home, cmd));
         });
@@ -2014,7 +2014,7 @@ impl Launcher {
         self.cancel_sign_in();
         // The code page offers a private window: find the default browser meanwhile.
         std::thread::spawn(|| {
-            horizon_launcher::private_window::detected();
+            btn_rust_launcher::private_window::detected();
         });
         self.sign_in = Some(match &target {
             Some(account) => SignIn::start_for(account.clone()),
@@ -2200,7 +2200,7 @@ fn version_tag(tag: &str) -> Div {
         .line_height(px(28.))
         .font_weight(FontWeight::MEDIUM)
         .child(
-            horizon_launcher::nightly::label(tag)
+            btn_rust_launcher::nightly::label(tag)
                 .or_else(|| build_import::label(tag))
                 .unwrap_or_else(|| tag.trim_start_matches('v').to_string()),
         )
@@ -2327,13 +2327,13 @@ fn button(
 }
 
 /// Copies to the clipboard, or into `HORIZON_LAUNCHER_CLIPBOARD` when a test run sets it
-/// (`horizon_launcher::desktop_seams`).
+/// (`btn_rust_launcher::desktop_seams`).
 fn copy_to_clipboard(cx: &mut App, item: gpui::ClipboardItem) {
     match item.text() {
         Some(text) => glass_toast::say(trf("Copied {text}", &[("text", &text)])),
         None => glass_toast::say(tr("Copied the picture")),
     }
-    if let Some(file) = horizon_launcher::desktop_seams::clipboard_file() {
+    if let Some(file) = btn_rust_launcher::desktop_seams::clipboard_file() {
         let bytes = match item.entries().first() {
             Some(gpui::ClipboardEntry::Image(image)) => image.bytes.clone(),
             _ => item.text().unwrap_or_default().into_bytes(),
@@ -3247,7 +3247,7 @@ impl Launcher {
         let label = self.selected().map_or_else(
             || tr("No version").into(),
             |tag| {
-                horizon_launcher::nightly::label(tag)
+                btn_rust_launcher::nightly::label(tag)
                     .or_else(|| build_import::label(tag))
                     .unwrap_or_else(|| tag.clone())
             },
@@ -3883,16 +3883,16 @@ impl Launcher {
                 cx.notify();
             },
         ));
-        // Linux: the launcher's entry in the applications menu (`horizon_launcher::desktop`).
+        // Linux: the launcher's entry in the applications menu (`btn_rust_launcher::desktop`).
         let menu_entry = switch("desktop-entry", self.settings.desktop_entry(), &t).on_click(
             cx.listener(|this, _: &ClickEvent, _, cx| {
                 let on = !this.settings.desktop_entry();
                 this.settings.desktop_entry = Some(on);
                 this.save_settings();
                 let _ = if on {
-                    horizon_launcher::desktop::install(backend::exe_path()).map(|_| ())
+                    btn_rust_launcher::desktop::install(backend::exe_path()).map(|_| ())
                 } else {
-                    horizon_launcher::desktop::remove()
+                    btn_rust_launcher::desktop::remove()
                 };
                 cx.notify();
             }),
@@ -4421,7 +4421,7 @@ impl Launcher {
         // A half-typed address is no reason to complain; one left behind is.
         let detail = match (
             focused,
-            horizon_launcher::proxy::refuse(self.proxy_input.text()),
+            btn_rust_launcher::proxy::refuse(self.proxy_input.text()),
         ) {
             (false, Some(why)) => div().text_color(t.danger).child(why).into_any_element(),
             _ => div()
@@ -4454,7 +4454,7 @@ impl Launcher {
         let value = self.proxy_input.text().trim().to_owned();
         self.settings.proxy = (!value.is_empty()).then_some(value);
         self.save_settings();
-        horizon_launcher::proxy::announce(self.settings.proxy.clone());
+        btn_rust_launcher::proxy::announce(self.settings.proxy.clone());
     }
 
     /// Settings' Microsoft accounts: who is signed in and plays, the sign-in with its code. The
@@ -4857,7 +4857,7 @@ impl Launcher {
             meta.push(trf("Built on {base}", &[("base", &about.base)]));
         }
         if let Some(about) = build_import::about(tag) {
-            let base = horizon_launcher::nightly::label(&about.base).unwrap_or(about.base);
+            let base = btn_rust_launcher::nightly::label(&about.base).unwrap_or(about.base);
             meta.push(trf("Game files from {base}", &[("base", &base)]));
             meta.push(about.file);
         }
@@ -5657,7 +5657,7 @@ impl Launcher {
         (reveal, held.as_secs_f32())
     }
 
-    /// `horizon-launcher benchmark`: scroll the page a little on every frame, back to the top at
+    /// `btn-rust-launcher benchmark`: scroll the page a little on every frame, back to the top at
     /// the bottom, so the frame times measure scrolling.
     fn bench_scroll(&mut self, window: &mut Window) {
         let handle = &self.content_scroll.handle;
@@ -5693,7 +5693,7 @@ impl Launcher {
     }
 }
 
-actions!(horizon_launcher, [Quit, CloseWindow]);
+actions!(btn_rust_launcher, [Quit, CloseWindow]);
 
 /// What closing the last window does: stop the servers this launcher started, send the telemetry,
 /// exit. A game that is running keeps running. Cmd+Q goes through here too.
@@ -5701,7 +5701,7 @@ fn shut_down(cx: &mut App) {
     servers_page::stop_on_quit();
     telemetry::send_before_exit();
     // A staged launcher update goes in once this process has exited.
-    horizon_launcher::update_handoff::on_quit();
+    btn_rust_launcher::update_handoff::on_quit();
     cx.quit()
 }
 
@@ -5733,8 +5733,8 @@ fn page_after_startup(page: Page, data_folder_failed: bool) -> Page {
 fn menus() -> Vec<Menu> {
     vec![
         Menu {
-            name: "Horizon Launcher".into(),
-            items: vec![MenuItem::action("Quit Horizon Launcher", Quit)],
+            name: "BTN Rust Launcher".into(),
+            items: vec![MenuItem::action("Quit BTN Rust Launcher", Quit)],
             disabled: false,
         },
         Menu {
@@ -5754,20 +5754,20 @@ fn main() {
     // Windows setup: `setup --quiet` / `uninstall --quiet` run here without a window, and never
     // reach the CLI parser below (so neither the MCP tools nor the completions list them).
     #[cfg(windows)]
-    if let Some(code) = horizon_launcher::installer::run_quiet() {
+    if let Some(code) = btn_rust_launcher::installer::run_quiet() {
         std::process::exit(code);
     }
-    if let Some(code) = horizon_launcher::relocation::run_worker() {
+    if let Some(code) = btn_rust_launcher::relocation::run_worker() {
         std::process::exit(code);
     }
     // A broken location must still open a window: startup() falls back to the default
     // folders and records the error, which Settings shows with Retry and Use the default folder.
     // It keeps the migration lease for the life of the process.
-    let _location_error = horizon_launcher::data_location::startup();
+    let _location_error = btn_rust_launcher::data_location::startup();
     perf::process_started();
     backend::exe_path();
     // The launcher's own installer (`update_handoff`): no window, no CLI parser.
-    if let Some(code) = horizon_launcher::update_handoff::run() {
+    if let Some(code) = btn_rust_launcher::update_handoff::run() {
         std::process::exit(code);
     }
     #[cfg(windows)]
@@ -5775,21 +5775,21 @@ fn main() {
     backend::cleanup_launcher_updates();
     // What the launcher downloads goes through the player's proxy, if they set one: the parts
     // that build their own agents (`horizon-port-pack`) are told before anything starts.
-    horizon_launcher::proxy::announce(horizon_launcher::backend::Settings::load().proxy);
-    // The setup wizard and `horizon-launcher.exe uninstall` (what Control Panel runs) are windows,
+    btn_rust_launcher::proxy::announce(btn_rust_launcher::backend::Settings::load().proxy);
+    // The setup wizard and `btn-rust-launcher.exe uninstall` (what Control Panel runs) are windows,
     // not CLI commands: asked of the CLI parser first, `uninstall` was refused as an unknown
     // subcommand, with the error going to the console that Control Panel's start doesn't have.
     #[cfg(windows)]
-    let setup_window = horizon_launcher::installer::window_mode();
+    let setup_window = btn_rust_launcher::installer::window_mode();
     #[cfg(not(windows))]
-    let setup_window: Option<horizon_launcher::setup_args::Mode> = None;
+    let setup_window: Option<btn_rust_launcher::setup_args::Mode> = None;
     if setup_window.is_none() {
         if let Some(code) = cli::run() {
             std::process::exit(code);
         }
     }
     // The GPU's texture limit, which caps the pictures made from disk (`picture_cache`).
-    horizon_launcher::pictures::probe_gpu_limit();
+    btn_rust_launcher::pictures::probe_gpu_limit();
     gpui_platform::application()
         .with_assets(blocks::Assets)
         // `move`: the closure owns `setup_window`; `run` wants it to outlive this frame.
@@ -5821,7 +5821,7 @@ fn main() {
                 })
             });
             cx.set_menus(menus());
-            // The setup exe (and `horizon-launcher.exe uninstall`) opens its own window instead.
+            // The setup exe (and `btn-rust-launcher.exe uninstall`) opens its own window instead.
             #[cfg(windows)]
             if let Some(mode) = setup_window {
                 setup_page::open(mode, cx);
@@ -5837,7 +5837,7 @@ fn main() {
                     titlebar: Some(titlebar::options()),
                     #[cfg(target_os = "linux")]
                     window_decorations: Some(gpui::WindowDecorations::Client),
-                    app_id: Some("horizon-launcher".into()),
+                    app_id: Some("btn-rust-launcher".into()),
                     // GPUI draws a window without focus at most every 33 ms to save energy. A
                     // benchmark's window often starts without it (KDE keeps focus from windows
                     // a background process opens), and it measures drawing, not that limit.
@@ -6027,7 +6027,7 @@ mod tests {
     fn a_completed_sign_in_is_handled_once_across_ui_polls() {
         use super::{sign_in_change, SignInState};
         let mut shown = None;
-        let completed = SignInState::Done(Ok(horizon_launcher::account::Account {
+        let completed = SignInState::Done(Ok(btn_rust_launcher::account::Account {
             uuid: "11111111111111111111111111111111".into(),
             name: "TestAccount".into(),
             skin: None,
@@ -6056,10 +6056,10 @@ mod tests {
     #[test]
     fn the_app_menu_has_quit() {
         let menus = super::menus();
-        assert_eq!(menus[0].name, "Horizon Launcher");
+        assert_eq!(menus[0].name, "BTN Rust Launcher");
         assert!(matches!(
             &menus[0].items[0],
-            gpui::MenuItem::Action { name, .. } if name == "Quit Horizon Launcher"
+            gpui::MenuItem::Action { name, .. } if name == "Quit BTN Rust Launcher"
         ));
     }
 

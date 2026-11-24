@@ -108,7 +108,7 @@ checked against `research-lock.json`'s pins. When an earlier import beside `--ro
 verified, it is reused and the named files aren't read. Two things no such launcher keeps:
 - **The server jar.** The first `--prepare` needs `--server-jar`. Horizon never downloads it; a
   launcher downloads it (the version JSON's `downloads.server`) only for a signed-in account that
-  owns Minecraft: Java Edition, as `horizon-launcher` does.
+  owns Minecraft: Java Edition, as `btn-rust-launcher` does.
 - **Java 25.** `--java-home PATH` names a runtime the launcher manages. The preparer takes the first
   Java of the pinned version from `JAVA_HOME`, the `PATH`, `--java-home`, then the official
   launcher's runtimes.

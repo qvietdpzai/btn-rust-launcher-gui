@@ -6,7 +6,7 @@
 use super::*;
 use crate::glass_ui::{self as ui, white};
 use gpui::{deferred, ExternalPaths};
-use horizon_launcher::worlds::World;
+use btn_rust_launcher::worlds::World;
 use horizon_theme::glass::{fill, ink, radius};
 use std::path::Path;
 use worlds_page::Action;
@@ -333,7 +333,7 @@ impl Launcher {
     fn glass_server_row(
         &mut self,
         i: usize,
-        server: horizon_launcher::server_list::Server,
+        server: btn_rust_launcher::server_list::Server,
         icon: Option<std::sync::Arc<gpui::Image>>,
         pictures: bool,
         cx: &mut Context<Self>,

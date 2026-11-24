@@ -149,7 +149,7 @@ def keychain_scenario(work, binary, env):
         shutil.copy2(binary, path / 'Contents/MacOS/horizon-launcher')
         (path / 'Contents/Resources/version').write_text(version)
         (path / 'Contents/Info.plist').write_text('''<?xml version="1.0"?><plist version="1.0"><dict>
-<key>CFBundleExecutable</key><string>horizon-launcher</string>
+<key>CFBundleExecutable</key><string>btn-rust-launcher</string>
 <key>CFBundleIdentifier</key><string>dev.playhorizon.launcher.diagnostic</string>
 <key>CFBundlePackageType</key><string>APPL</string></dict></plist>''')
         run('/usr/bin/codesign', '--force', '--sign', '-', path, env=env)

@@ -1,11 +1,11 @@
-<h1 align="center">Horizon Offline Launcher</h1>
+<h1 align="center">BTN Rust Launcher</h1>
 
 <p align="center">
   <b>A launcher for <a href="https://github.com/horizon-rust/horizon">Horizon</a> (Minecraft: Java Edition 26.3 rewritten in Rust) that plays without a Microsoft account and lets you pick your own jar.</b>
 </p>
 
 <p align="center">
-  <a href="https://github.com/gerdaroot/Horizon-Offline-Launcher/releases/latest/download/Horizon-Offline-Launcher-Setup.exe"><b>Download for Windows</b></a> ·
+  <a href="https://github.com/gerdaroot/Horizon-Offline-Launcher/releases/latest/download/btn-rust-launcher-Setup.exe"><b>Download for Windows</b></a> ·
   <a href="#install">Install</a> ·
   <a href="#first-run">First run</a> ·
   <a href="#faq">FAQ</a> ·
@@ -41,16 +41,16 @@ Everything else works as in Horizon: mods, resource packs, instances, servers, p
 ## Install
 
 <p align="center">
-  <a href="https://github.com/gerdaroot/Horizon-Offline-Launcher/releases/latest/download/Horizon-Offline-Launcher-Setup.exe"><img src="https://img.shields.io/badge/Download%20for%20Windows-Setup.exe-6C4AE0?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows"></a>
+  <a href="https://github.com/gerdaroot/Horizon-Offline-Launcher/releases/latest/download/btn-rust-launcher-Setup.exe"><img src="https://img.shields.io/badge/Download%20for%20Windows-Setup.exe-6C4AE0?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows"></a>
 </p>
 
 ### Windows
 
-1. **[Download `Horizon-Offline-Launcher-Setup.exe`](https://github.com/gerdaroot/Horizon-Offline-Launcher/releases/latest/download/Horizon-Offline-Launcher-Setup.exe)**.
+1. **[Download `btn-rust-launcher-Setup.exe`](https://github.com/gerdaroot/Horizon-Offline-Launcher/releases/latest/download/btn-rust-launcher-Setup.exe)**.
 2. **Run it.** If Windows says "Windows protected your PC", click **More info → Run anyway** (the file just isn't code-signed).
 3. **Install → Finish.** The launcher opens by itself; its shortcuts are in the Start menu and, if you ticked it, on the desktop.
 
-No administrator rights needed: it installs for your user only, in `%LOCALAPPDATA%\Programs\HorizonOfflineLauncher`. To remove it: Settings → Apps → Horizon Offline Launcher → Uninstall. Your worlds and settings stay.
+No administrator rights needed: it installs for your user only, in `%LOCALAPPDATA%\Programs\BtnRustLauncher`. To remove it: Settings → Apps → BTN Rust Launcher → Uninstall. Your worlds and settings stay.
 
 <details>
 <summary>Without the installer: one command in PowerShell</summary>
@@ -70,12 +70,12 @@ It puts the launcher in the same place, with the same shortcuts.
 curl -fsSL https://github.com/gerdaroot/Horizon-Offline-Launcher/releases/latest/download/install.sh | sh
 ```
 
-Then start it with `horizon-offline-launcher`. On Linux it adds itself to the applications menu.
+Then start it with `btn-rust-launcher`. On Linux it adds itself to the applications menu.
 
 ## First run
 
 1. **Have Minecraft 26.3.** If you don't yet, download and start version **26.3** once in any launcher (official, TLauncher, Prism…).
-2. **Open Horizon Offline Launcher.** It downloads the latest Horizon by itself.
+2. **Open BTN Rust Launcher.** It downloads the latest Horizon by itself.
 3. **Press "Prepare"** on the Resources row. The launcher finds your `26.3.jar` and builds the textures and sounds from it: once, in a few minutes. If it can't find the jar, press **"Choose jar…"** and pick `26.3.jar`; it is usually in `.minecraft\versions\26.3\`.
 4. **Press "Play".**
 
@@ -118,7 +118,7 @@ Linux and macOS:
 ```sh
 cd launcher
 cargo build --release
-./target/release/horizon-launcher
+./target/release/btn-rust-launcher
 ```
 
 Linux needs `libxkbcommon-x11-dev libwayland-dev libx11-xcb-dev libfontconfig-dev libvulkan-dev libasound2-dev` first.
@@ -132,7 +132,7 @@ Both are signed with the repository's key (the `RELEASE_SIGNING_KEY` secret); la
 
 ## How it differs from Horizon
 
-| | Horizon | Horizon Offline Launcher |
+| | Horizon | BTN Rust Launcher |
 |---|---|---|
 | Microsoft account | required | not needed |
 | Your own skin offline | no | yes, Settings → Account |
@@ -151,10 +151,10 @@ The game and nearly all of the code are [Horizon](https://github.com/horizon-rus
 
 ## Русский
 
-**Horizon Offline Launcher** — лаунчер для [Horizon](https://github.com/horizon-rust/horizon) (Minecraft: Java Edition 26.3, переписанный на Rust) без обязательного аккаунта Microsoft и с выбором своего jar.
+**BTN Rust Launcher** — лаунчер для [Horizon](https://github.com/horizon-rust/horizon) (Minecraft: Java Edition 26.3, переписанный на Rust) без обязательного аккаунта Microsoft и с выбором своего jar.
 
 <p>
-  <a href="https://github.com/gerdaroot/Horizon-Offline-Launcher/releases/latest/download/Horizon-Offline-Launcher-Setup.exe"><b>Скачать для Windows</b></a> ·
+  <a href="https://github.com/gerdaroot/Horizon-Offline-Launcher/releases/latest/download/btn-rust-launcher-Setup.exe"><b>Скачать для Windows</b></a> ·
   <a href="#установка">Установка</a> ·
   <a href="#первый-запуск">Первый запуск</a> ·
   <a href="#вопросы">Вопросы</a> ·
@@ -179,16 +179,16 @@ The game and nearly all of the code are [Horizon](https://github.com/horizon-rus
 ### Установка
 
 <p align="center">
-  <a href="https://github.com/gerdaroot/Horizon-Offline-Launcher/releases/latest/download/Horizon-Offline-Launcher-Setup.exe"><img src="https://img.shields.io/badge/%D0%A1%D0%BA%D0%B0%D1%87%D0%B0%D1%82%D1%8C%20%D0%B4%D0%BB%D1%8F%20Windows-Setup.exe-6C4AE0?style=for-the-badge&logo=windows&logoColor=white" alt="Скачать для Windows"></a>
+  <a href="https://github.com/gerdaroot/Horizon-Offline-Launcher/releases/latest/download/btn-rust-launcher-Setup.exe"><img src="https://img.shields.io/badge/%D0%A1%D0%BA%D0%B0%D1%87%D0%B0%D1%82%D1%8C%20%D0%B4%D0%BB%D1%8F%20Windows-Setup.exe-6C4AE0?style=for-the-badge&logo=windows&logoColor=white" alt="Скачать для Windows"></a>
 </p>
 
 **Windows**
 
-1. **[Скачайте `Horizon-Offline-Launcher-Setup.exe`](https://github.com/gerdaroot/Horizon-Offline-Launcher/releases/latest/download/Horizon-Offline-Launcher-Setup.exe)**.
+1. **[Скачайте `btn-rust-launcher-Setup.exe`](https://github.com/gerdaroot/Horizon-Offline-Launcher/releases/latest/download/btn-rust-launcher-Setup.exe)**.
 2. **Запустите его.** Если Windows покажет «Windows защитила ваш компьютер», нажмите **«Подробнее» → «Выполнить в любом случае»** (файл просто не подписан сертификатом).
 3. **«Установить» → «Завершить».** Лаунчер откроется сам; ярлыки — в меню «Пуск» и, если отметили галочку, на рабочем столе.
 
-Права администратора не нужны: установка только для вашего пользователя, в `%LOCALAPPDATA%\Programs\HorizonOfflineLauncher`. Удалить: «Параметры» → «Приложения» → Horizon Offline Launcher → «Удалить». Миры и настройки останутся.
+Права администратора не нужны: установка только для вашего пользователя, в `%LOCALAPPDATA%\Programs\BtnRustLauncher`. Удалить: «Параметры» → «Приложения» → BTN Rust Launcher → «Удалить». Миры и настройки останутся.
 
 <details>
 <summary>Без установщика: одна команда в PowerShell</summary>
@@ -208,12 +208,12 @@ irm https://github.com/gerdaroot/Horizon-Offline-Launcher/releases/latest/downlo
 curl -fsSL https://github.com/gerdaroot/Horizon-Offline-Launcher/releases/latest/download/install.sh | sh
 ```
 
-После установки лаунчер запускается командой `horizon-offline-launcher`. На Linux он сам добавит себя в меню приложений.
+После установки лаунчер запускается командой `btn-rust-launcher`. На Linux он сам добавит себя в меню приложений.
 
 ### Первый запуск
 
 1. **Нужен Minecraft 26.3.** Если его ещё нет, скачайте и один раз запустите версию **26.3** в любом лаунчере (официальном, TLauncher, Prism и т. д.).
-2. **Откройте Horizon Offline Launcher.** Он сам скачает последнюю версию Horizon.
+2. **Откройте BTN Rust Launcher.** Он сам скачает последнюю версию Horizon.
 3. **Нажмите «Подготовить»** в строке «Ресурсы». Лаунчер найдёт ваш `26.3.jar` и соберёт из него текстуры и звуки. Это делается один раз и занимает несколько минут. Если jar не нашёлся, нажмите **«Выбрать jar…»** и укажите файл `26.3.jar`; обычно он лежит в `.minecraft\versions\26.3\`.
 4. **Нажмите «Играть».**
 
@@ -256,7 +256,7 @@ Linux и macOS:
 ```sh
 cd launcher
 cargo build --release
-./target/release/horizon-launcher
+./target/release/btn-rust-launcher
 ```
 
 На Linux перед сборкой нужны пакеты `libxkbcommon-x11-dev libwayland-dev libx11-xcb-dev libfontconfig-dev libvulkan-dev libasound2-dev`.
@@ -270,7 +270,7 @@ GitHub Actions собирает Windows, Linux и macOS (Apple Silicon и Intel)
 
 ### Чем отличается от Horizon
 
-| | Horizon | Horizon Offline Launcher |
+| | Horizon | BTN Rust Launcher |
 |---|---|---|
 | Аккаунт Microsoft | обязателен | не нужен |
 | Свой скин без аккаунта | нет | да, «Настройки → Аккаунт» |

@@ -95,8 +95,8 @@ PLAYERS_FOOTER = ('<h1>Want to play? Download the <a href="https://playhorizon.d
 PLAYERS = (PLAYERS_FOOTER + '<p>The launcher installs this version and keeps it up to date. You need your own copy of '
            'Minecraft: Java Edition. The files below are what the launcher installs, and the dedicated server for '
            'people who host one.</p>')
-LAUNCHER_FOOTER = ("Your launcher updates itself. New here? On Linux take the .AppImage below, make it executable "
-                   "and run it; on Windows and macOS download the archive, extract it and run `horizon-launcher` "
+LAUNCHER_FOOTER = ("New here? This build does not replace itself: run the installer (or install.ps1) again to get a newer one. On Linux take the .AppImage below, make it executable "
+                   "and run it; on Windows and macOS download the archive, extract it and run `btn-rust-launcher` "
                    "(Horizon.app on macOS). Website: https://playhorizon.dev")
 DISCLAIMER = "Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft."
 # An open issue with this label holds every game release (docs/release-flow.md). Only people who can triage the

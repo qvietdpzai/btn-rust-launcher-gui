@@ -4927,7 +4927,7 @@ mod tests {
         let err_win = r#"{
   "code": "E_MODULE_CONFLICT",
   "message": "conflict in module biomecompass",
-  "file": "C:\\Users\\p\\AppData\\Local\\horizon-launcher\\native\\mixins.incoming\\biomecompass\\horizon-mixin.toml"
+  "file": "C:\\Users\\p\\AppData\\Local\\btn-rust-launcher\\native\\mixins.incoming\\biomecompass\\horizon-mixin.toml"
 }"#;
         let line_win = diagnostic(err_win).unwrap();
         assert!(

@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Builds Horizon Offline Launcher from source on Windows and installs it (install.ps1).
+  Builds BTN Rust Launcher from source on Windows and installs it (install.ps1).
 
 .DESCRIPTION
   Run from the repository's folder:
@@ -61,7 +61,7 @@ try {
 } finally {
     Pop-Location
 }
-$exe = Join-Path $Root "launcher\target\release\horizon-launcher.exe"
+$exe = Join-Path $Root "launcher\target\release\btn-rust-launcher.exe"
 Say "Built $exe"
 
 if (-not $NoInstall) {

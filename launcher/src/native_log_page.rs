@@ -7,7 +7,7 @@
 //! build starts or ends.
 use super::*;
 use gpui::{ClipboardItem, ScrollHandle, SharedString};
-use horizon_launcher::native_mods;
+use btn_rust_launcher::native_mods;
 
 /// How much of the log the panel shows: its last lines. Copy log still copies all of it.
 const SHOWN: usize = LOG_LINES;

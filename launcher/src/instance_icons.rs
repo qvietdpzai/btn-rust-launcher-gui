@@ -4,8 +4,8 @@
 //! is the last resort. Each is decoded once per size and kept in `Instances::icons`.
 use super::*;
 use gpui::RenderImage;
-use horizon_launcher::browser::images;
-use horizon_launcher::instances::{self, Instance, Kind as InstanceKind};
+use btn_rust_launcher::browser::images;
+use btn_rust_launcher::instances::{self, Instance, Kind as InstanceKind};
 use std::sync::Arc;
 
 /// The loaders' logos as the launcher mockup on playhorizon.dev shows them, each its project's

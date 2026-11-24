@@ -225,7 +225,7 @@ jobs:
           set -euo pipefail
           cat > notes.md <<EOF
           This fork's game client (commit $SHORT) in Horizon's own files of $UPSTREAM_NAME.
-          Horizon Offline Launcher installs it by itself; there is nothing to download here by hand.
+          BTN Rust Launcher installs it by itself; there is nothing to download here by hand.
           EOF
           python3 tools/ci/nightly.py rotate
           arm64=()

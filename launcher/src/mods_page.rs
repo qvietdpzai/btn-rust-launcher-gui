@@ -4,16 +4,16 @@
 //! always come from Modrinth, for its version), see where each comes
 //! from and how well it runs (a Java mod's jar is checked first; a Horizon mod says whether it is
 //! signed and what it may do), install it with its checksum checked, turn Horizon mods on and
-//! off, and update or remove what was installed (`horizon_launcher::browser`). Imported modpacks
+//! off, and update or remove what was installed (`btn_rust_launcher::browser`). Imported modpacks
 //! are listed on its Modpacks tab.
 use super::line_edit::{self, Key, LineEdit};
 use super::*;
-use horizon_launcher::browser::{
+use btn_rust_launcher::browser::{
     self, horizon, installed, java, java_instance, Kind as PackKind, Project, Query, SourceId,
     Support,
 };
-use horizon_launcher::modpacks;
-use horizon_launcher::native_status;
+use btn_rust_launcher::modpacks;
+use btn_rust_launcher::native_status;
 use horizon_port_pack::check::Check;
 use java_instance::Target;
 use std::collections::HashMap;
@@ -143,7 +143,7 @@ impl Mods {
     /// Reads the instance's worlds again; the world picked for data packs stays when it is
     /// still there, else the last played.
     fn read_worlds(&mut self) {
-        self.worlds = horizon_launcher::worlds::list(&self.home())
+        self.worlds = btn_rust_launcher::worlds::list(&self.home())
             .into_iter()
             .map(|w| (w.path, w.name))
             .collect();
@@ -492,7 +492,7 @@ impl Launcher {
                 .and_then(|s| s.search(&query));
             let about: HashMap<String, Vec<String>> = match (&result, source) {
                 (Ok(found), SourceId::Horizon) => {
-                    let instance = horizon_launcher::instances::selected();
+                    let instance = btn_rust_launcher::instances::selected();
                     found
                         .iter()
                         .map(|p| {
@@ -838,7 +838,7 @@ impl Launcher {
                     if modpack && p.source == SourceId::Horizon {
                         let pack = horizon::pack::install(&p.id, &progress)?;
                         if let Some(url) = &p.icon {
-                            horizon_launcher::instances::adopt_icon(
+                            btn_rust_launcher::instances::adopt_icon(
                                 &horizon::pack::home(&pack.work),
                                 url,
                             );
@@ -861,7 +861,7 @@ impl Launcher {
                         let log = |line: String| progress(&line, 1.);
                         let pack = modpacks::import_and_port(&file, resources.as_deref(), &log)?;
                         if let Some(url) = &p.icon {
-                            horizon_launcher::instances::adopt_icon(
+                            btn_rust_launcher::instances::adopt_icon(
                                 &modpacks::profile_home(&pack.work),
                                 url,
                             );

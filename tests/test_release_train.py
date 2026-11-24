@@ -239,7 +239,7 @@ class ReleaseTrainTests(unittest.TestCase):
         self.assertNotIn("Known issues", body)
         self.assertNotIn(train.PLAYERS, body)
         self.assertNotIn(train.PLAYERS_FOOTER, body)
-        self.assertIn("Your launcher updates itself.", body)
+        self.assertIn("This build does not replace itself", body)
 
     def test_a_game_release_opens_with_the_way_to_the_launcher(self):
         # GitHub's latest is a game release: whoever lands on it is sent to the launcher first (#1647).

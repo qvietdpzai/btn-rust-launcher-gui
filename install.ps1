@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Installs Horizon Offline Launcher on Windows: the launcher, a Start menu shortcut and a desktop
+  Installs BTN Rust Launcher on Windows: the launcher, a Start menu shortcut and a desktop
   shortcut. No administrator rights needed.
 
 .DESCRIPTION
@@ -8,10 +8,10 @@
     irm https://github.com/gerdaroot/Horizon-Offline-Launcher/releases/latest/download/install.ps1 | iex
 
   Or with a launcher you built yourself (build.ps1 does this for you):
-    .\install.ps1 -Exe launcher\target\release\horizon-launcher.exe
+    .\install.ps1 -Exe launcher\target\release\btn-rust-launcher.exe
 #>
 param(
-    # A local horizon-launcher.exe to install instead of downloading the latest release.
+    # A local btn-rust-launcher.exe to install instead of downloading the latest release.
     [string]$Exe = "",
     # Don't start the launcher when it is installed.
     [switch]$NoStart
@@ -20,9 +20,9 @@ param(
 $ErrorActionPreference = "Stop"
 $Repo = "gerdaroot/Horizon-Offline-Launcher"
 $Asset = "horizon-launcher-windows-x64.zip"
-$Name = "Horizon Offline Launcher"
-$Dir = Join-Path $env:LOCALAPPDATA "Programs\HorizonOfflineLauncher"
-$Target = Join-Path $Dir "horizon-offline-launcher.exe"
+$Name = "BTN Rust Launcher"
+$Dir = Join-Path $env:LOCALAPPDATA "Programs\BtnRustLauncher"
+$Target = Join-Path $Dir "btn-rust-launcher.exe"
 
 function Say($text) { Write-Host "  $text" }
 
@@ -47,7 +47,7 @@ if ($Exe) {
     $url = "https://github.com/$Repo/releases/latest/download/$Asset"
     Say "Downloading the latest release"
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-    $work = Join-Path $env:TEMP "horizon-offline-launcher-install"
+    $work = Join-Path $env:TEMP "btn-rust-launcher-install"
     Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue
     New-Item -ItemType Directory -Force -Path $work | Out-Null
     $zip = Join-Path $work $Asset

@@ -1,7 +1,7 @@
 //! The Wardrobe page's purchase history: the account's orders through Paddle (the merchant of
 //! record), newest first. Mojang's guidelines ask for it. The shop itself is on the website.
 use super::*;
-use horizon_launcher::wardrobe::{Me, Purchase};
+use btn_rust_launcher::wardrobe::{Me, Purchase};
 
 /// A purchase's state, in words.
 fn purchase_state(p: &Purchase) -> &'static str {

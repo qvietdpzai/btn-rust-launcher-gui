@@ -1,10 +1,10 @@
 //! The Servers page: create a server in one dialog, then start, stop and watch it, give friends its
 //! address, manage who may join, change its settings, back it up and update it, all with buttons. Every
-//! action runs `horizon-server` or calls the running server's control API (`horizon_launcher::servers`).
+//! action runs `horizon-server` or calls the running server's control API (`btn_rust_launcher::servers`).
 use super::line_edit::{self, Key, LineEdit};
 use super::*;
-use horizon_launcher::heads;
-use horizon_launcher::servers::{
+use btn_rust_launcher::heads;
+use btn_rust_launcher::servers::{
     self, Applied, Backup, Entry, Fix, NewServer, Problem, Status, World,
 };
 use horizon_theme::glass::radius;
@@ -892,7 +892,7 @@ impl Launcher {
             Vec::new()
         };
         let details = if glass {
-            horizon_launcher::worlds::list(&backend::game_home())
+            btn_rust_launcher::worlds::list(&backend::game_home())
                 .into_iter()
                 .map(|w| {
                     let line = format!("Horizon · {} · {}", tr(w.mode), bytes(w.size));

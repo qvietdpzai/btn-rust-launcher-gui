@@ -17,19 +17,19 @@ mod tests {
     #[test]
     fn package_roots_are_matched_as_path_components() {
         for path in [
-            "/usr/bin/horizon-launcher",
-            "/nix/store/hash-horizon/bin/horizon-launcher",
-            "/app/bin/horizon-launcher",
+            "/usr/bin/btn-rust-launcher",
+            "/nix/store/hash-horizon/bin/btn-rust-launcher",
+            "/app/bin/btn-rust-launcher",
         ] {
             assert!(package_managed(Path::new(path)), "{path}");
         }
         for path in [
             "/home/player/Downloads/Horizon.AppImage",
-            "/usr/local/bin/horizon-launcher",
-            "/usr-backup/horizon-launcher",
-            "/nix/storehouse/horizon-launcher",
-            "/application/horizon-launcher",
-            "/tmp/.mount_Horizon/usr/bin/horizon-launcher",
+            "/usr/local/bin/btn-rust-launcher",
+            "/usr-backup/btn-rust-launcher",
+            "/nix/storehouse/btn-rust-launcher",
+            "/application/btn-rust-launcher",
+            "/tmp/.mount_Horizon/usr/bin/btn-rust-launcher",
         ] {
             assert!(!package_managed(Path::new(path)), "{path}");
         }

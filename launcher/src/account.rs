@@ -86,7 +86,7 @@ fn request_to(method: &str, url: &str) -> ureq::Request {
     crate::proxy::agent(
         ureq::AgentBuilder::new()
             .timeout(Duration::from_secs(20))
-            .user_agent(&format!("horizon-launcher/{}", crate::backend::VERSION)),
+            .user_agent(&format!("btn-rust-launcher/{}", crate::backend::VERSION)),
         url,
     )
     .build()
@@ -918,7 +918,7 @@ fn machine_id() -> Option<Vec<u8>> {
 fn file_key(install_secret: &[u8; 32]) -> chacha20poly1305::Key {
     use sha2::Digest;
     let mut hash = sha2::Sha256::new();
-    hash.update(b"horizon-launcher account-secrets v2");
+    hash.update(b"btn-rust-launcher account-secrets v2");
     let id = machine_id().unwrap_or_default();
     hash.update((id.len() as u64).to_le_bytes());
     hash.update(&id);
@@ -931,7 +931,7 @@ fn file_key(install_secret: &[u8; 32]) -> chacha20poly1305::Key {
 fn file_key_v1() -> chacha20poly1305::Key {
     use sha2::Digest;
     let mut hash = sha2::Sha256::new();
-    hash.update(b"horizon-launcher account-secrets v1");
+    hash.update(b"btn-rust-launcher account-secrets v1");
     if let Some(id) = machine_id() {
         hash.update(id);
     }

@@ -3,7 +3,7 @@
 //! are offered as `game_<name>`, and calls go to it unchanged. `play` starts the game with
 //! the launcher's own control endpoint; a game the player started with Agent Control on answers
 //! on the game's default endpoint instead. The child talks to whichever of them answers.
-use horizon_launcher::backend;
+use btn_rust_launcher::backend;
 use serde_json::{json, Value};
 use std::ffi::OsString;
 use std::io::{BufRead, BufReader, Write};
@@ -133,7 +133,7 @@ impl GameTools {
         if !ctl.exists() {
             return Err(format!("{tag} has no {CTL}"));
         }
-        let mut child = horizon_launcher::process::command(&ctl)
+        let mut child = btn_rust_launcher::process::command(&ctl)
             .arg("--socket")
             .arg(&endpoint)
             .arg("mcp")
@@ -158,7 +158,7 @@ impl GameTools {
             // handshake revision: older versions do not know the stateless one.
             "initialize",
             json!({ "protocolVersion": horizon_mcp::LEGACY, "capabilities": {},
-                    "clientInfo": { "name": "horizon-launcher", "version": backend::VERSION } }),
+                    "clientInfo": { "name": "btn-rust-launcher", "version": backend::VERSION } }),
         )?;
         tools.send(&json!({ "jsonrpc": "2.0", "method": "notifications/initialized" }))?;
         let listed = tools.rpc("tools/list", json!({}))?;

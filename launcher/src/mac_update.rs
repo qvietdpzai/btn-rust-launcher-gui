@@ -5,6 +5,8 @@ use std::io;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
+/// The executable's name inside the bundle: the archives this launcher updates from (and the
+/// packages `packaging/macos/package.sh` builds) hold it under this name.
 const BINARY: &str = "horizon-launcher";
 
 fn signature_holds(app: &Path) -> bool {

@@ -212,7 +212,7 @@ fn repeated_updates_retain_distinct_generations_and_query_their_actual_executabl
     let second = both.iter().find(|p| **p != first[0]).unwrap();
     assert_eq!(version(second), "v2");
     cleanup_with(&app, |exe| {
-        assert_eq!(exe.file_name().unwrap(), "horizon-launcher");
+        assert_eq!(exe.file_name().unwrap(), "btn-rust-launcher");
         assert_eq!(exe.parent().unwrap().file_name().unwrap(), "MacOS");
         exe == second.join("Contents/MacOS/horizon-launcher")
     });

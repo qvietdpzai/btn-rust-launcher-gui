@@ -5,8 +5,8 @@
 //! appearance only: the light look keeps `instance_dialog`.
 use super::*;
 use crate::glass_ui::{self as ui, white};
-use horizon_launcher::instances::{self, Icon, Instance};
-use horizon_launcher::loaders::Kind as Loader;
+use btn_rust_launcher::instances::{self, Icon, Instance};
+use btn_rust_launcher::loaders::Kind as Loader;
 use horizon_theme::glass::{fill, ink, radius};
 use new_instance::{NewKind, VersionList};
 use servers_page::Field;
@@ -567,7 +567,7 @@ pub(super) fn horizon_choices(releases: &[Release], installed: &[String]) -> Vec
 
 /// "Nightly · c9d474d", "Imported · 2026-10-30", or the tag.
 fn version_label(tag: &str) -> String {
-    horizon_launcher::nightly::label(tag)
+    btn_rust_launcher::nightly::label(tag)
         .or_else(|| build_import::label(tag))
         .unwrap_or_else(|| tag.to_string())
 }
@@ -817,7 +817,7 @@ impl Launcher {
                 let latest = follows.as_ref() == Some(&tag);
                 let newest = i == 0;
                 let on = chosen.as_ref() == Some(&tag);
-                let date = horizon_launcher::nightly::date_of(&tag)
+                let date = btn_rust_launcher::nightly::date_of(&tag)
                     .map(|d| glass_versions::published(d, ""));
                 let pick = tag.clone();
                 list_choice(format!("horizon-version-{tag}"), on, &t)

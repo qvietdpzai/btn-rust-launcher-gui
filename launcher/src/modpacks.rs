@@ -435,7 +435,7 @@ mod tests {
     #[test]
     fn jars_only_curseforge_serves_are_left_off_as_coming_soon() {
         use horizon_port_pack::fetch::Outcome;
-        let work = std::env::temp_dir().join(format!("horizon-launcher-cf-{}", std::process::id()));
+        let work = std::env::temp_dir().join(format!("btn-rust-launcher-cf-{}", std::process::id()));
         let _ = fs::remove_dir_all(&work);
         fs::create_dir_all(&work).unwrap();
         pipeline::write_json(&work.join("pack.json"), &Pack::default()).unwrap();
@@ -463,7 +463,7 @@ mod tests {
     #[test]
     fn a_profile_has_its_own_home_and_mods() {
         let root =
-            std::env::temp_dir().join(format!("horizon-launcher-pack-{}", std::process::id()));
+            std::env::temp_dir().join(format!("btn-rust-launcher-pack-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         let work = root.join("ports/small");
         let mut cmd = Command::new("true");
@@ -503,7 +503,7 @@ mod tests {
     #[test]
     fn resource_only_profile_can_play_without_enabling_or_overwriting_packs() {
         let root = std::env::temp_dir().join(format!(
-            "horizon-launcher-resource-profile-{}",
+            "btn-rust-launcher-resource-profile-{}",
             std::process::id()
         ));
         let work = root.join("ports/looks");
@@ -547,7 +547,7 @@ mod tests {
     #[test]
     fn resource_downloads_enable_port_even_when_no_mods_are_portable() {
         let root = std::env::temp_dir().join(format!(
-            "horizon-launcher-resource-index-{}",
+            "btn-rust-launcher-resource-index-{}",
             std::process::id()
         ));
         fs::create_dir_all(&root).unwrap();
@@ -572,7 +572,7 @@ mod tests {
     #[test]
     fn mods_made_for_1_20_are_not_portable() {
         let root = std::env::temp_dir().join(format!(
-            "horizon-launcher-old-layout-{}",
+            "btn-rust-launcher-old-layout-{}",
             std::process::id()
         ));
         fs::create_dir_all(&root).unwrap();

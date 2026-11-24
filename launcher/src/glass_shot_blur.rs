@@ -69,7 +69,7 @@ impl Launcher {
 /// Read already shrunk (`pictures::load_fitted`): never the whole screenshot.
 pub(super) fn blurred(path: &Path) -> Option<Arc<RenderImage>> {
     let picture = image::DynamicImage::ImageRgba8(
-        horizon_launcher::pictures::load_fitted(path, SMALL.0 * 4).ok()?,
+        btn_rust_launcher::pictures::load_fitted(path, SMALL.0 * 4).ok()?,
     );
     let small = picture
         .resize_to_fill(SMALL.0, SMALL.1, image::imageops::FilterType::Triangle)

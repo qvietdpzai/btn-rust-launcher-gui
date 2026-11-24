@@ -400,7 +400,7 @@ in the browser; no card is ever typed into the launcher.
   be claimed on the website only between the window's start and end; after that it is retired for
   good and never offered again. Players who claimed it keep it, and it shows in the Wardrobe.
 - **Launcher themes** are never claimed or sold: they are free for everyone in Settings ›
-  Appearance (*Launcher theme*: Horizon or First Light, `horizon_launcher::themes::THEMES`). A
+  Appearance (*Launcher theme*: Horizon or First Light, `btn_rust_launcher::themes::THEMES`). A
   catalogue entry with `"slot": "theme"` is ignored.
 - **Offline**: the last catalogue and answer, and the changes not sent yet, are kept per account
   in the launcher's data folder (`wardrobe/<uuid>.json`; never a session or token), item files
@@ -412,7 +412,7 @@ in the browser; no card is ever typed into the launcher.
 
 A top-bar page between Servers and Versions, for the selected Microsoft account (signed out, it asks
 you to sign in). It shows only when the service has a founder set to show (or with
-`HORIZON_COSMETICS=1`, for development), whatever cosmetics in the game do (`horizon_launcher::shop`): the launcher asks `GET /v1/shop` at start and every
+`HORIZON_COSMETICS=1`, for development), whatever cosmetics in the game do (`btn_rust_launcher::shop`): the launcher asks `GET /v1/shop` at start and every
 half hour, with no session and nothing about the player. The page shows when the set can be claimed
 now (`open`), when the public window has dates, or when the selected account's own answer, kept from
 its last visit, does (a claim, or a preview the service grants that account). With no window set, the

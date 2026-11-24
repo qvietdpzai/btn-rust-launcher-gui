@@ -1,15 +1,15 @@
 # Running Horizon from another launcher
 
-From picking a build to playing, for a launcher that isn't `horizon-launcher` (Prism Launcher, MultiMC,
+From picking a build to playing, for a launcher that isn't `btn-rust-launcher` (Prism Launcher, MultiMC,
 ATLauncher, Modrinth App, HMCL or your own). The contract it relies on is the [Launch API](launch.md); the options
-are in [launch-reference.md](launch-reference.md). `horizon-launcher` does all of this and is the reference
+are in [launch-reference.md](launch-reference.md). `btn-rust-launcher` does all of this and is the reference
 implementation.
 
 ## 0. Only for an owner
 
 Horizon contains none of Minecraft's code, textures or sounds: it prepares them from the player's own copy. So
 every step below is for a player signed in with a Microsoft account that **owns Minecraft: Java Edition**, the
-same gate `horizon-launcher` applies before every start. Horizon never downloads Mojang's files; when your
+same gate `btn-rust-launcher` applies before every start. Horizon never downloads Mojang's files; when your
 launcher downloads them (step 3), it does so only for that owner, as it would for vanilla.
 
 ## 1. Pick a build
@@ -57,7 +57,7 @@ Preparing reads, for the `minecraft` version above:
   The official launcher keeps them under one game folder (`--minecraft-dir`); a launcher that keeps them
   elsewhere names each one (`--version-json`, `--client-jar`, `--libraries-dir`, `--assets-dir`);
 - the **server jar**, the first time only. No launcher keeps it: download it from the version JSON's
-  `downloads.server` for the signed-in owner, as `horizon-launcher` does;
+  `downloads.server` for the signed-in owner, as `btn-rust-launcher` does;
 - a **Java** of `java_major`. A Java your launcher manages goes in with `--java-home`.
 
 Every file is checked against the pins in `research-lock.json`, so a wrong or damaged one is refused, not used.

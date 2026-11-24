@@ -1,7 +1,7 @@
 # Launch API
 
 What another launcher (Prism Launcher, MultiMC, ATLauncher, Modrinth App, HMCL or your own) needs to start Horizon:
-the options `horizon-client` takes, how it hands over an account, and how it ends. `horizon-launcher` is the
+the options `horizon-client` takes, how it hands over an account, and how it ends. `btn-rust-launcher` is the
 reference implementation. Proposed in horizon-rust/horizon#3545.
 
 ## Overview
@@ -19,7 +19,7 @@ The whole way, from picking a build to playing: [launch-guide.md](launch-guide.m
 
 1. Start Horizon only for a player signed in with a Microsoft account that owns Minecraft: Java Edition, and
    hand over that account's session (`--session-stdin`, or `--session-file`), never on the command line. This
-   is the same owner gate `horizon-launcher` applies before every start. Horizon never downloads Mojang's
+   is the same owner gate `btn-rust-launcher` applies before every start. Horizon never downloads Mojang's
    files; a launcher that does downloads them only for that owner.
 2. Ask the build what it takes: `horizon-client --launch-api` prints JSON with `launch_api` (the version),
    `options` and `content` (which mods, shader packs and packs it loads). Pass only options it lists: any other is
@@ -87,7 +87,7 @@ horizon-prepare --check --output PREPARED
   verified, it is reused and these files aren't read.
 - `--server-jar PATH`: the first `--prepare` needs the server jar, which no launcher keeps. Horizon never
   downloads it; a launcher downloads it (the version JSON's `downloads.server`) only for a signed-in account
-  that owns Java Edition, as `horizon-launcher` does.
+  that owns Java Edition, as `btn-rust-launcher` does.
 - `--java-home PATH`: a Java of the pinned version that the launcher manages, tried after `JAVA_HOME` and the
   `PATH`, before the official launcher's runtimes.
 - Exit codes: 0 done, 1 failed or gaps found, 2 a refused command line.

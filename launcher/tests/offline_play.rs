@@ -1,5 +1,5 @@
 //! Playing without an account, from the outside: with no Microsoft account in the launcher,
-//! `horizon-launcher play` and the MCP server's play get past the accounts and stop only at what
+//! `btn-rust-launcher play` and the MCP server's play get past the accounts and stop only at what
 //! the version lacks (here: it isn't prepared).
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -27,7 +27,7 @@ fn home(name: &str) -> PathBuf {
 }
 
 fn launcher(root: &Path, args: &[&str]) -> Command {
-    let mut cmd = Command::new(env!("CARGO_BIN_EXE_horizon-launcher"));
+    let mut cmd = Command::new(env!("CARGO_BIN_EXE_btn-rust-launcher"));
     cmd.args(args)
         .env("HORIZON_HOME", root.join("game"))
         .env("HORIZON_LAUNCHER_HOME", root.join("launcher"))

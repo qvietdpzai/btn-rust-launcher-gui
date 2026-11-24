@@ -24,11 +24,11 @@ instance they are installed in.
 Native builds share `native/target/fast` (Performance and Dev) and `native/target/release`.
 After a build finishes, the launcher clears these compiler outputs if their combined size exceeds
 30 GiB. The installed game or exported server stays usable; a later changed build recompiles.
-`horizon-launcher settings native-cache-gib N` changes the limit (`default` restores 30; `0`
+`btn-rust-launcher settings native-cache-gib N` changes the limit (`default` restores 30; `0`
 disables automatic cleanup). This is an after-build limit, not a cap on peak compilation space.
 
-`horizon-launcher native-cache` reports its path, size in bytes and limit as JSON.
-`horizon-launcher native-cache --clear` frees the compilation cache immediately when builds are idle.
+`btn-rust-launcher native-cache` reports its path, size in bytes and limit as JSON.
+`btn-rust-launcher native-cache --clear` frees the compilation cache immediately when builds are idle.
 Both use the same process lock as native builds; cleanup also refuses busy Cargo profile locks.
 It preserves lock files, refuses symbolic links and Windows junctions, and never targets installed
 versions, exported servers, instances, saves, mods, Rust toolchains or downloaded crates.
@@ -136,7 +136,7 @@ version: the Mods page then says which mods pinned the commit the build compiled
 (`native-build --ignore-pins`) builds every mod on the picked version's own commit, where a pinned mod may not
 apply or compile. Its later rebuilds keep doing so.
 
-Before a native mod is installed, the registry browser (and `horizon-launcher mods search`) says how it fits the
+Before a native mod is installed, the registry browser (and `btn-rust-launcher mods search`) says how it fits the
 Horizon the selected instance plays: the commit its native build compiled, else the commit of its release or
 Nightly. A mod naming hook points builds there when that commit's `NATIVE_HOOKS_API` is the one it needs or later,
 else it asks for a newer Horizon; a pinned mod fits its own commit, else the line says the build moves the game to
@@ -1789,7 +1789,7 @@ API 411 adds Client-only Host snapshots of the window, connection, entities, int
 
 ## What the launcher does
 
-**Developing a mod?** Run `horizon-launcher settings native-profile dev` once, or pick "Dev build" in the Mods page's
+**Developing a mod?** Run `btn-rust-launcher settings native-profile dev` once, or pick "Dev build" in the Mods page's
 "Native build" row. `dev` builds the game crate unoptimized: a mod edit rebuilds about 6× faster than with
 `performance`, while game logic runs up to about twice as slow. Use it while developing, not for playing;
 `performance` stays the default for players and releases (step 5 below).
@@ -1811,7 +1811,7 @@ The installed list has a **Native build of {instance}** row for the instance pic
 The instance list on the left shows such an instance as "Native build · Nightly 10-28" (its base). The launcher names
 the mods, warns in red, and builds only from "I trust these mods: build"; the row shows each step and the error if
 one fails, on the instance being built only; one build runs at a time. From the command line:
-`horizon-launcher native-build [FOLDER] [--instance NAME] [--update] --trust-native-code`. FOLDER is a bundle, an
+`btn-rust-launcher native-build [FOLDER] [--instance NAME] [--update] --trust-native-code`. FOLDER is a bundle, an
 unpacked `.hnmod`, or a folder of them; without it, the native mods turned on in the instance. It is not an MCP tool:
 trusting native code is the player's decision, never an agent's.
 
@@ -1854,7 +1854,7 @@ trusting native code is the player's decision, never an agent's.
    with os error 4551 (#5911). No build setting avoids it. A build that hits os error 4551 leads its error with what
    to do: turn it off in Windows Security > App & browser control > Smart App Control settings. Nothing is checked
    before the build: with Smart App Control on, a build whose programs already ran before it was turned on succeeds.
-   `horizon-launcher rust status|install|remove`.
+   `btn-rust-launcher rust status|install|remove`.
 2. **horizon-mixins**, at the commit the mods name (their `.hnmod`'s `mixins`), else `native_mods::MIXINS_REV`,
    built once with that cargo (`cargo install --locked --git … --rev …`) into `native/tools/<commit>/`.
 3. **The source** of the pinned commit: GitHub's archive of it, once per commit (`native/source/<commit>/`, about
@@ -1881,7 +1881,7 @@ trusting native code is the player's decision, never an agent's.
    about 6× faster than with `performance`, and a tick took up to about twice as long. `dev` lowers only `horizon-client`, so an edit in another workspace
    crate (`horizon-client-lib`, `-render`, `-world`) still compiles at opt-level 3, as with `performance`. The
    launcher sets it with `--config` (`native_mods::Profile`), so the workspace's own `[profile.fast]` builds stay
-   as they are. The Mods page's "Native build" row, `horizon-launcher settings native-profile performance|dev|release`
+   as they are. The Mods page's "Native build" row, `btn-rust-launcher settings native-profile performance|dev|release`
    or `native-build --profile ...` pick one (the setting's older value `fast` still means `performance`, and an older
    settings file's "Release build" switch still picks `release`).
 
@@ -1943,7 +1943,7 @@ Every path the build's tools see — the toolchain, the Cargo home, `native/` an
 TMP and TEMP, where gcc, the assembler, `ld` and `cargo install` put their scratch files) — comes from
 `backend::build_dir`: the launcher's data folder, resolved (never through a link, which horizon-mixins
 refuses). On Windows, when that path is not spelled in ASCII — a Cyrillic user name in `%APPDATA%`, which
-MinGW-w64's tools can't open — it is a real folder under `ProgramData` named for it (`horizon-launcher-<id>`),
+MinGW-w64's tools can't open — it is a real folder under `ProgramData` named for it (`btn-rust-launcher-<id>`),
 and only when that can't be created the data folder's short (8.3) name. A short name alone is not enough
 (#6009): rustc canonicalizes its own path to find its sysroot, which spells the long name again for the
 linker. A data folder that is itself a junction to a drive with an ASCII path resolves to that and needs
@@ -1952,7 +1952,7 @@ neither.
 ## Install from GitHub
 
 An author can ship a native mod without a registry pull request per version: the player installs it from a
-GitHub link, on the Mods page ("Add from GitHub") or with `horizon-launcher mods add-github <url>
+GitHub link, on the Mods page ("Add from GitHub") or with `btn-rust-launcher mods add-github <url>
 [--mod ID | --all] [--instance NAME] --trust-native-code`. The link is `https://github.com/<owner>/<repo>`
 (its latest release), `.../releases/tag/<tag>`, `.../tree/<ref>` or `.../commit/<sha>`.
 
@@ -1975,7 +1975,7 @@ GitHub link, on the Mods page ("Add from GitHub") or with `horizon-launcher mods
 - **Origin kept.** `horizon-native-mods/<id>.origin.json` beside the `.hnmod`: owner/repo, release tag (for a
   release), commit, asset name and the SHA-256 of the installed file. `mods list` shows "from GitHub: owner/repo @
   tag" (or the commit's first 7 digits).
-- **Updates.** `horizon-launcher mods update-github [ID] [--check]` compares a mod from a release with the
+- **Updates.** `btn-rust-launcher mods update-github [ID] [--check]` compares a mod from a release with the
   repository's latest release, and a mod from a commit with the head of the default branch; a newer one is
   installed with the same warning and `--trust-native-code`. `mods remove <id>` removes it. A mod already
   installed from the registry (or by hand) is never replaced.
@@ -2092,7 +2092,7 @@ each was built or last used): switching a mod off and on again plays the kept bu
 
 ### Standalone server export
 
-`horizon-launcher native-build FOLDER --server-output DIR --version TAG --trust-native-code [--profile PROFILE] [--allow-version-mismatch]`
+`btn-rust-launcher native-build FOLDER --server-output DIR --version TAG --trust-native-code [--profile PROFILE] [--allow-version-mismatch]`
 
 Builds a standalone dedicated-server engine into `DIR`, which must not exist yet. `FOLDER` (a mod folder or a
 folder of them) is required; no instance is read, selected, edited or played, and no launcher config is written.
@@ -2130,7 +2130,7 @@ export HORIZON_LAUNCHER_DESKTOP="$SCRATCH/desktop"
 
 Install and prepare the base release in that scratch launcher home first, then test your own licensed bundle:
 
-1. `horizon-launcher native-build bundle/ --server-output $ENGINE --version TAG --trust-native-code` (scratch homes,
+1. `btn-rust-launcher native-build bundle/ --server-output $ENGINE --version TAG --trust-native-code` (scratch homes,
    `HORIZON_NO_AUDIO=1`, `HORIZON_LAUNCHER_NO_SELF_UPDATE=1`).
 2. `horizon-server --dir SERVER config set engine.path=$ENGINE/horizon-engine`; `horizon-server --dir SERVER run`.
 3. Join with the same mod's client half where the hook needs one; test lifecycle, tick, command and net hooks.

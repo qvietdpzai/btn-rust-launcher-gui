@@ -1,15 +1,15 @@
-# Horizon Offline Launcher: a map for agents
+# BTN Rust Launcher: a map for agents
 
 ## This repository is a fork
 
-This is **Horizon Offline Launcher** (`gerdaroot/Horizon-Offline-Launcher`), a fork of
+This is **BTN Rust Launcher** (`gerdaroot/Horizon-Offline-Launcher`), a fork of
 [Horizon](https://github.com/horizon-rust/horizon). The fork changes the launcher only:
 
 - Playing needs no Microsoft account (`launcher/src/account.rs`: `launch` never refuses;
   `session_for_game` gives an offline start when there is no session). An account is optional, for
   online-mode servers and for downloading Minecraft from Mojang.
 - The player can pick the client jar (`Settings::minecraft_jar`, `sources::from_jar`, the
-  "Choose jar…" row on Home, `horizon-launcher settings minecraft-jar PATH`). Only the pinned 26.3
+  "Choose jar…" row on Home, `btn-rust-launcher settings minecraft-jar PATH`). Only the pinned 26.3
   release jar is accepted (its sha1 is in `research-lock.json`). A jar deep in Prism's libraries finds
   Prism's folder; a lone jar (copied to Downloads) takes the libraries and assets of a launcher folder
   that has 26.3 (`backend::minecraft_folders`). AstralRinth (`AstralRinthApp`) is searched like the
@@ -18,7 +18,7 @@ This is **Horizon Offline Launcher** (`gerdaroot/Horizon-Offline-Launcher`), a f
   its own key (`crates/horizon-release-sign/release-keys.txt`; the private key is the repository's
   `RELEASE_SIGNING_KEY` secret). The launcher updates itself unless `HORIZON_LAUNCHER_NO_SELF_UPDATE=1`.
 - Releases: a `launcher@X.Y.Z` tag runs `.github/workflows/launcher.yml` (the launcher, GitHub's
-  "latest" release, with the Windows installer `Horizon-Offline-Launcher-Setup.exe` from
+  "latest" release, with the Windows installer `btn-rust-launcher-Setup.exe` from
   `packaging/windows/setup.iss`, install.ps1 and install.sh). The game ships as Nightlies, as
   upstream's does: running `.github/workflows/game.yml` (input `upstream`, default `nightly`) builds
   this fork's horizon-client (Linux, Windows x64 and ARM64, macOS), puts it into that upstream
@@ -40,7 +40,7 @@ This is **Horizon Offline Launcher** (`gerdaroot/Horizon-Offline-Launcher`), a f
 - Offline skins and capes: the launcher passes `HORIZON_OFFLINE_SKIN`/`_MODEL` and
   `HORIZON_OFFLINE_CAPE` (`launcher/src/skins.rs`); the client reads them
   (`horizon-client-render/src/skins.rs`, `offline_skin`, `offline_cape`).
-- Install: `Horizon-Offline-Launcher-Setup.exe`, `install.ps1`, `install.sh`, `build.ps1` at the root.
+- Install: `btn-rust-launcher-Setup.exe`, `install.ps1`, `install.sh`, `build.ps1` at the root.
 
 Upstream's process rules below (Ludovic's attribution lines, PR labels, release batches, the parity
 harnesses) are about upstream's repository; in this fork, commits and PRs carry no agent
@@ -160,7 +160,7 @@ python3 tools/agent_control_e2e.py         # horizon-ctl / MCP end to end
   + a Rust probe: `crates/<crate>/examples/<name>_{probe,fixture}.rs` (mostly horizon-world and horizon-client),
   or the game binary with a fixture env var (`game/dispense_fixture.rs`, `game/sculk_fixture.rs`,
   `game/command_harness.rs`, `game/net_harness.rs`). Copy a nearby harness for a new one.
-- Developing a native mod? Run `horizon-launcher settings native-profile dev` once. `dev` builds the game crate
+- Developing a native mod? Run `btn-rust-launcher settings native-profile dev` once. `dev` builds the game crate
   unoptimized: a mod edit rebuilds about 6× faster than with `performance`, while game logic runs up to about twice as
   slow. Use it while developing, not for playing; `performance` stays the default for players and releases
   ([docs/native-mods.md](docs/native-mods.md)).

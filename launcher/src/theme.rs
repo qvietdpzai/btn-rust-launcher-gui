@@ -3,8 +3,8 @@
 //! Horizon's violet) in Bricolage Grotesque, with Geist Mono for paths and codes (all bundled, SIL
 //! Open Font License). Screens not rebuilt yet draw the Blocks parts in the night's colours.
 use gpui::{rgb, Hsla, WindowAppearance};
-use horizon_launcher::backend::{Appearance, Settings};
-use horizon_launcher::themes::{self, Accent};
+use btn_rust_launcher::backend::{Appearance, Settings};
+use btn_rust_launcher::themes::{self, Accent};
 use horizon_theme as tokens;
 use std::time::Duration;
 
@@ -253,8 +253,8 @@ pub const SELECTION: f32 = 0.22;
 mod tests {
     use super::{from_settings, tokens, SELECTION};
     use gpui::WindowAppearance;
-    use horizon_launcher::backend::{Appearance, Settings};
-    use horizon_launcher::themes::Accent;
+    use btn_rust_launcher::backend::{Appearance, Settings};
+    use btn_rust_launcher::themes::Accent;
 
     /// Nord asks for the solid, square Blocks look: no glass, and its own polar-night palette
     /// with the frost accent rather than Horizon's violet glass colours.

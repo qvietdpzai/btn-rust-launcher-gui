@@ -1,4 +1,4 @@
-# Horizon Offline Launcher: tests on every push and pull request; a tag `launcher@1.2.3` builds the
+# BTN Rust Launcher: tests on every push and pull request; a tag `launcher@1.2.3` builds the
 # launcher for Windows (x64 with its installer, and ARM64), Linux and macOS, signs the checksums and publishes them
 # as a GitHub release, which launchers already installed update themselves from.
 name: launcher
@@ -45,30 +45,30 @@ jobs:
         include:
           - name: windows
             os: windows-latest
-            binary: horizon-launcher.exe
+            binary: btn-rust-launcher.exe
             asset: horizon-launcher-windows-x64.zip
             rustflags: -C target-feature=+crt-static
           # Windows on ARM: the same runner, another target. Optional: a release goes out without it.
           - name: windows-arm64
             os: windows-latest
             target: aarch64-pc-windows-msvc
-            binary: horizon-launcher.exe
+            binary: btn-rust-launcher.exe
             asset: horizon-launcher-windows-arm64.zip
             rustflags: -C target-feature=+crt-static
             optional: true
           - name: linux
             os: ubuntu-22.04
-            binary: horizon-launcher
+            binary: btn-rust-launcher
             asset: horizon-launcher-linux-x86_64.tar.gz
           - name: macos
             os: macos-15
-            binary: horizon-launcher
+            binary: btn-rust-launcher
             asset: horizon-launcher-macos-arm64.zip
           # Intel Macs: the same runner, another target.
           - name: macos-x64
             os: macos-15
             target: x86_64-apple-darwin
-            binary: horizon-launcher
+            binary: btn-rust-launcher
             asset: horizon-launcher-macos-x64.zip
     runs-on: ${{ matrix.os }}
     continue-on-error: ${{ matrix.optional == true }}
@@ -125,7 +125,7 @@ jobs:
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
           }
           $version = if ($env:HORIZON_LAUNCHER_VERSION) { $env:HORIZON_LAUNCHER_VERSION } else { "0.0.0" }
-          & $iscc /Q "/DAppVersion=$version" "/DSource=$PWD\target\release\horizon-launcher.exe" "/O$PWD\..\dist" ..\packaging\windows\setup.iss
+          & $iscc /Q "/DAppVersion=$version" "/DSource=$PWD\target\release\btn-rust-launcher.exe" "/O$PWD\..\dist" ..\packaging\windows\setup.iss
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           Get-ChildItem ..\dist
       - uses: actions/upload-artifact@v4
@@ -135,8 +135,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: matrix.name == 'windows'
         with:
-          name: Horizon-Offline-Launcher-Setup.exe
-          path: dist/Horizon-Offline-Launcher-Setup.exe
+          name: btn-rust-launcher-Setup.exe
+          path: dist/btn-rust-launcher-Setup.exe
 
   release:
     needs: [test, build]
@@ -162,7 +162,7 @@ jobs:
         run: cargo run --locked --quiet -p horizon-release-sign -- verify --tag "$GITHUB_REF_NAME" dist
       - uses: softprops/action-gh-release@v2
         with:
-          name: Horizon Offline Launcher ${{ github.ref_name }}
+          name: BTN Rust Launcher ${{ github.ref_name }}
           files: |
             dist/*
             install.ps1

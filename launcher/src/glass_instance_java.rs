@@ -6,9 +6,9 @@ use crate::glass_ui::{self as ui, white};
 use glass_instance::{
     choice, choice_text, letter_tile, list_box, list_choice, loaders, section, tick, tile_image,
 };
-use horizon_launcher::instances::{self, Instance, Plays, Unkept};
-use horizon_launcher::loaders::Loader;
-use horizon_launcher::minecraft_versions::Kind as VersionKind;
+use btn_rust_launcher::instances::{self, Instance, Plays, Unkept};
+use btn_rust_launcher::loaders::Loader;
+use btn_rust_launcher::minecraft_versions::Kind as VersionKind;
 use horizon_theme::glass::{fill, ink, radius};
 use new_instance::{NewKind, VersionList};
 use servers_page::Field;

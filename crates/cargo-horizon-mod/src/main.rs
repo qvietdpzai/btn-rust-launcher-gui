@@ -192,7 +192,7 @@ fn new_native(
         std::fs::write(&to, text).map_err(|e| format!("{}: {e}", to.display()))?;
     }
     println!(
-        "Created {} (native mod id {id}). Next: horizon-launcher native-build {} --instance <instance> --trust-native-code",
+        "Created {} (native mod id {id}). Next: btn-rust-launcher native-build {} --instance <instance> --trust-native-code",
         dir.display(),
         dir.display()
     );

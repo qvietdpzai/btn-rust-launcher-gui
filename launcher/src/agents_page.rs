@@ -3,7 +3,7 @@
 //! add where the client has a CLI (run only on that click, its command shown first), and a test
 //! that starts the MCP server and lists its tools. With No AI on, only the switch shows.
 use super::*;
-use horizon_launcher::agents;
+use btn_rust_launcher::agents;
 
 #[derive(Default)]
 pub(crate) struct AgentsUi {
@@ -218,7 +218,7 @@ impl Launcher {
 
 /// Runs a client's add command; (went well, what it said).
 fn run_add(program: &str, args: &[String]) -> (bool, String) {
-    match horizon_launcher::process::command(agents::locate(program))
+    match btn_rust_launcher::process::command(agents::locate(program))
         .args(args)
         .output()
     {

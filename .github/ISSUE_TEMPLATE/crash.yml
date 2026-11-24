@@ -27,7 +27,7 @@ body:
       label: Crash report
       description: |
         Drag the newest file here from `%APPDATA%\horizon\crash-reports` (Linux: `~/.local/share/horizon/crash-reports`, macOS: `~/Library/Application Support/horizon/crash-reports`).
-        If the launcher itself doesn't open, run it from a terminal (`%LOCALAPPDATA%\Programs\HorizonOfflineLauncher\horizon-offline-launcher.exe`) and paste what it prints.
+        If the launcher itself doesn't open, run it from a terminal (`%LOCALAPPDATA%\Programs\BtnRustLauncher\btn-rust-launcher.exe`) and paste what it prints.
       render: text
   - type: textarea
     id: steps

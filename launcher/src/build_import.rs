@@ -498,9 +498,9 @@ mod tests {
         fs::write(&plain, program(b"plain")).unwrap();
         assert_eq!(read_program(&plain, name).unwrap(), program(b"plain"));
         // The launcher carries the mark too.
-        let launcher = d.join("horizon-launcher");
+        let launcher = d.join("btn-rust-launcher");
         fs::write(&launcher, program(b"launcher")).unwrap();
-        assert!(read_program(&launcher, "horizon-launcher").is_err());
+        assert!(read_program(&launcher, "btn-rust-launcher").is_err());
         let empty = d.join("empty.zip");
         let mut zip = zip::ZipWriter::new(fs::File::create(&empty).unwrap());
         zip.start_file("README.md", options).unwrap();
