@@ -16,7 +16,9 @@ This is **BTN Rust Launcher** (`gerdaroot/Horizon-Offline-Launcher`), a fork of
   Modrinth App.
 - Updates come only from this fork (`backend::REPO`, also `horizon-server`'s update.rs), signed with
   its own key (`crates/horizon-release-sign/release-keys.txt`; the private key is the repository's
-  `RELEASE_SIGNING_KEY` secret). The launcher updates itself unless `HORIZON_LAUNCHER_NO_SELF_UPDATE=1`.
+  `RELEASE_SIGNING_KEY` secret). Self-update is opt-in: it downloads upstream's build, which would
+  bring Horizon's name back, so the launcher updates itself only with
+  `HORIZON_LAUNCHER_SELF_UPDATE=1`, and `HORIZON_LAUNCHER_NO_SELF_UPDATE=1` still opts out.
 - Releases: a `launcher@X.Y.Z` tag runs `.github/workflows/launcher.yml` (the launcher, GitHub's
   "latest" release, with the Windows installer `btn-rust-launcher-Setup.exe` from
   `packaging/windows/setup.iss`, install.ps1 and install.sh). The game ships as Nightlies, as
