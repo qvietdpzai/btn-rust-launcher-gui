@@ -1,12 +1,12 @@
 #!/bin/sh
 # Installs BTN Rust Launcher on Linux (x86-64) or macOS (Apple Silicon), for this user only.
-#   curl -fsSL https://github.com/gerdaroot/Horizon-Offline-Launcher/releases/latest/download/install.sh | sh
+#   curl -fsSL https://github.com/qvietdpzai/btn-rust-launcher-gui/releases/latest/download/install.sh | sh
 # Linux: ~/.local/share/btn-rust-launcher, `btn-rust-launcher` in ~/.local/bin, and
 # the launcher adds itself to the applications menu when it first starts.
 # macOS: ~/Applications/BTN Rust Launcher/, `btn-rust-launcher` in ~/.local/bin.
 set -eu
 
-REPO="gerdaroot/Horizon-Offline-Launcher"
+REPO="qvietdpzai/btn-rust-launcher-gui"
 BASE="https://github.com/$REPO/releases/latest/download"
 
 case "$(uname -s)" in
@@ -35,7 +35,11 @@ case "$ASSET" in
   *.tar.gz) tar -xzf "$TMP/$ASSET" -C "$TMP" ;;
   *.zip) (cd "$TMP" && unzip -q "$ASSET") ;;
 esac
-mv -f "$TMP/horizon-launcher" "$DIR/btn-rust-launcher"
+if [ -f "$TMP/btn-rust-launcher" ]; then
+  mv -f "$TMP/btn-rust-launcher" "$DIR/btn-rust-launcher"
+else
+  mv -f "$TMP/horizon-launcher" "$DIR/btn-rust-launcher"
+fi
 chmod +x "$DIR/btn-rust-launcher"
 # macOS asks before opening downloaded programs that aren't notarized.
 if [ "$(uname -s)" = Darwin ]; then

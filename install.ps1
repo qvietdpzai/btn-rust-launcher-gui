@@ -5,7 +5,7 @@
 
 .DESCRIPTION
   One line, in PowerShell:
-    irm https://github.com/gerdaroot/Horizon-Offline-Launcher/releases/latest/download/install.ps1 | iex
+    irm https://github.com/qvietdpzai/btn-rust-launcher-gui/releases/latest/download/install.ps1 | iex
 
   Or with a launcher you built yourself (build.ps1 does this for you):
     .\install.ps1 -Exe launcher\target\release\btn-rust-launcher.exe
@@ -18,7 +18,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$Repo = "gerdaroot/Horizon-Offline-Launcher"
+$Repo = "qvietdpzai/btn-rust-launcher-gui"
 $Asset = "horizon-launcher-windows-x64.zip"
 $Name = "BTN Rust Launcher"
 $Dir = Join-Path $env:LOCALAPPDATA "Programs\BtnRustLauncher"
@@ -53,8 +53,8 @@ if ($Exe) {
     $zip = Join-Path $work $Asset
     Invoke-WebRequest -Uri $url -OutFile $zip -UseBasicParsing
     Expand-Archive $zip -DestinationPath $work -Force
-    $new = Get-ChildItem $work -Recurse -Filter "horizon-launcher.exe" | Select-Object -First 1
-    if (-not $new) { throw "The download has no horizon-launcher.exe" }
+    $new = Get-ChildItem $work -Recurse -Include "btn-rust-launcher.exe","horizon-launcher.exe" | Select-Object -First 1
+    if (-not $new) { throw "The download has no btn-rust-launcher.exe" }
     Move-Item $new.FullName $Target -Force
     Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue
 }

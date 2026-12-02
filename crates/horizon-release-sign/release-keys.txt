@@ -1,4 +1,5 @@
 # The public keys BTN Rust Launcher's releases are signed with (docs/security.md, "Signed updates"): one
 # base64 Ed25519 key per line. The launcher and horizon-server build these in and refuse a download no key here
-# signed. The private key exists only as the RELEASE_SIGNING_KEY secret of gerdaroot/Horizon-Offline-Launcher.
+# signed. The first key is gerdaroot's; the second is this repository's, whose private half is this repository's RELEASE_SIGNING_KEY secret.
 uzGcg2Sc1fAl26IpR2jEnhbmRhXTaiTyO9eWc2cpK1E=
+cVQ9Z0GQ/0AYao6AtpS+11pYcTn5UNFMwm1/LpuZhAo=
