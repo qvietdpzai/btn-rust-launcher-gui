@@ -81,14 +81,14 @@ token renewal (below) if due, then entitlements and profile. When there is no ac
 renewed (no network) or it doesn't own the game, the game starts without a session, offline, under
 an offline name or the game's own. Offline names can be added without an account.
 
-Each account's keychain item keeps the last ownership answer (`owns`): it says whether Horizon can
-download the game from Mojang for that account.
+Each account's keychain item keeps the last ownership answer (`owns`): it says whether the account
+owns the game.
 
-## Downloading the game for an owner
+## Downloading the game
 
 Decided 2026-10-27. This is the only exception to "Horizon never downloads the game", and it
-applies only on the player's machine, for an account `account::launch` just asked about. The
-launcher's "Download and prepare" (`btn-rust-launcher prepare --download`) fetches the pinned
+applies only on the player's machine. the launcher downloads it from Mojang without an account,
+still checking every file's size and sha1. The launcher's "Download and prepare" (`btn-rust-launcher prepare --download`) fetches the pinned
 version straight from Mojang (`launcher/src/mojang.rs`): the version file, the client jar,
 libraries, the asset index and the assets, each checked against the size and sha1 Mojang lists.
 They go to `minecraft/` in the launcher's data folder, and the preparation runs as usual. The

@@ -7,7 +7,7 @@ This is **BTN Rust Launcher** (`gerdaroot/Horizon-Offline-Launcher`), a fork of
 
 - Playing needs no Microsoft account (`launcher/src/account.rs`: `launch` never refuses;
   `session_for_game` gives an offline start when there is no session). An account is optional, for
-  online-mode servers and for downloading Minecraft from Mojang.
+  online-mode servers.
 - The player can pick the client jar (`Settings::minecraft_jar`, `sources::from_jar`, the
   "Choose jar…" row on Home, `btn-rust-launcher settings minecraft-jar PATH`). Only the pinned 26.3
   release jar is accepted (its sha1 is in `research-lock.json`). A jar deep in Prism's libraries finds
@@ -38,7 +38,7 @@ This is **BTN Rust Launcher** (`gerdaroot/Horizon-Offline-Launcher`), a fork of
   with `GPUI_DISABLE_DIRECT_COMPOSITION=1` (`main.rs`, `window_failed`); DirectX crashes say what to
   update (`crash_log::graphics_hint`).
 - The owner gate upstream added stays open: `account::GATE_OPEN`, and `owner_page::owner_shown`
-  never shows the sign-in sheet. Downloading the game from Mojang still needs an owner.
+  never shows the sign-in sheet. the launcher downloads it from Mojang without an account, still checking every file's size and sha1.
 - Offline skins and capes: the launcher passes `HORIZON_OFFLINE_SKIN`/`_MODEL` and
   `HORIZON_OFFLINE_CAPE` (`launcher/src/skins.rs`); the client reads them
   (`horizon-client-render/src/skins.rs`, `offline_skin`, `offline_cape`).
