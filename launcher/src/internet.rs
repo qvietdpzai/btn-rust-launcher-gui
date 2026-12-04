@@ -538,7 +538,7 @@ impl Launcher {
             .child(crate::glass_ui::card_heading(tr("Invite a friend")))
             .child(self.invite_section(&ip, port, cx))
             .child(crate::glass_ui::card_note(tr(
-                "Horizon never turns on Funnel: the server isn't put on the public internet, only shared with the people you invite.",
+                "BTN Rust Launcher never turns on Funnel: the server isn't put on the public internet, only shared with the people you invite.",
             )));
         self.internet_message(panel)
     }
