@@ -2206,35 +2206,28 @@ fn version_tag(tag: &str) -> Div {
         )
 }
 
-/// Horizon's mark: two stems, their reflection below, and the horizon across in the accent.
+/// BTN Rust Launcher's mark: a blocky B, the accent across its middle.
 fn mark(size: f32, t: &Theme) -> Div {
     let u = size / 16.;
-    let stem = |x: f32, y: f32, color: Hsla| {
+    let bar = |x: f32, y: f32, w: f32, h: f32, color: Hsla| {
         div()
             .absolute()
             .left(px(x * u))
             .top(px(y * u))
-            .w(px(2. * u))
-            .h(px(4. * u))
+            .w(px(w * u))
+            .h(px(h * u))
             .bg(color)
     };
     div()
         .relative()
         .flex_none()
         .size(px(size))
-        .child(stem(4., 3., t.ink))
-        .child(stem(10., 3., t.ink))
-        .child(stem(4., 8., t.ink.opacity(0.36)))
-        .child(stem(10., 8., t.ink.opacity(0.36)))
-        .child(
-            div()
-                .absolute()
-                .left(px(u))
-                .top(px(7. * u))
-                .w(px(14. * u))
-                .h(px(u))
-                .bg(t.accent),
-        )
+        .child(bar(4., 3., 2., 10., t.ink))
+        .child(bar(6., 3., 6., 2., t.ink))
+        .child(bar(12., 5., 2., 2., t.ink))
+        .child(bar(6., 7., 6., 2., t.accent))
+        .child(bar(12., 9., 2., 2., t.ink))
+        .child(bar(6., 11., 6., 2., t.ink))
 }
 
 /// The last thing the player did was press Tab: focused controls show a ring (a click focuses them
@@ -3430,7 +3423,7 @@ impl Launcher {
                 &[("version", &version)],
             ),
             Some(true) => trf(
-                "Not prepared. Horizon can download Minecraft {version} from Mojang for your account, or use your own install.",
+                "Not prepared. BTN Rust Launcher can download Minecraft {version} from Mojang for your account, or use your own install.",
                 &[("version", &version)],
             ),
             // No owner never stops this fork (`owner_shown`): what is prepared.
@@ -3515,7 +3508,7 @@ impl Launcher {
         let minecraft = self.settings.minecraft_dir.as_deref().map_or_else(
             || {
                 div()
-                    .child(tr("None needed: Horizon downloads Minecraft from Mojang."))
+                    .child(tr("None needed: BTN Rust Launcher downloads Minecraft from Mojang."))
                     .into_any_element()
             },
             |p| {
@@ -4154,7 +4147,7 @@ impl Launcher {
                             n + 11,
                             tr("Applications menu"),
                             Some(plain(if self.settings.desktop_entry() {
-                                "Horizon and its icon are in your desktop's menu."
+                                "BTN Rust Launcher and its icon are in your desktop's menu."
                             } else {
                                 "Not in your desktop's menu."
                             })),
