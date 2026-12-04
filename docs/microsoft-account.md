@@ -87,7 +87,7 @@ owns the game.
 ## Downloading the game
 
 Decided 2026-10-27. This is the only exception to "Horizon never downloads the game", and it
-applies only on the player's machine. the launcher downloads it from Mojang without an account,
+applies only on the player's machine. The launcher downloads the game from Mojang without an account,
 still checking every file's size and sha1. The launcher's "Download and prepare" (`btn-rust-launcher prepare --download`) fetches the pinned
 version straight from Mojang (`launcher/src/mojang.rs`): the version file, the client jar,
 libraries, the asset index and the assets, each checked against the size and sha1 Mojang lists.

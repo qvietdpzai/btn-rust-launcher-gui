@@ -4752,7 +4752,7 @@ mod tests {
     /// option (`Settings::dev_offline`, `launch_for_game`).
     #[test]
     fn mojang_downloads_without_an_account() {
-        let dir = std::env::temp_dir().join(format!("horizon-owner-only-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("horizon-download-without-account-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         let pins = sources::Pins::read(&serde_json::json!({ "minecraft": {
             "version": "26.3",
@@ -4769,18 +4769,10 @@ mod tests {
         // No account setup: Mojang is asked (and the download fails here, without network).
         assert!(download_from_mojang(&pins, &dir, &fetch, &log).is_err());
         assert!(!asked.lock().unwrap().is_empty());
-        let _ = fs::remove_dir_all(&dir);
-
-        // A store that lacks assets is filled too: nothing is skipped.
-        fs::create_dir_all(dir.join("assets/indexes")).unwrap();
-        fs::write(
-            dir.join("assets/indexes/34.json"),
-            r#"{"objects":{"a":{"hash":"00","size":1}}}"#,
-        )
-        .unwrap();
-        asked.lock().unwrap().clear();
-        assert!(download_from_mojang(&pins, &dir, &fetch, &log).is_err());
-        assert!(!asked.lock().unwrap().is_empty());
+        assert!(
+            asked.lock().unwrap()[0].starts_with("https://piston-meta.mojang.com/"),
+            "the pinned version file is the first thing fetched"
+        );
         let _ = fs::remove_dir_all(&dir);
 
         // In the sources: one call downloads the game, in `download_from_mojang`.
@@ -4839,6 +4831,11 @@ pub fn {f}("
                         )
                         .unwrap()]
         };
+        let preparer = public("preparer");
+        assert!(preparer.contains("download_from_mojang("));
+        assert!(!preparer.contains("has_owner"));
+        assert!(!preparer.contains("account::launch("));
+        assert!(!preparer.contains("launch_for_game("));
         assert!(public("reuse_prepared_everywhere").contains("refill_own_store("));
         assert!(!public("complete_assets").contains("refill_own_store("));
         for host in [

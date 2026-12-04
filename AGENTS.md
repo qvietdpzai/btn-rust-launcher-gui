@@ -38,7 +38,7 @@ This is **BTN Rust Launcher** (`gerdaroot/Horizon-Offline-Launcher`), a fork of
   with `GPUI_DISABLE_DIRECT_COMPOSITION=1` (`main.rs`, `window_failed`); DirectX crashes say what to
   update (`crash_log::graphics_hint`).
 - The owner gate upstream added stays open: `account::GATE_OPEN`, and `owner_page::owner_shown`
-  never shows the sign-in sheet. the launcher downloads it from Mojang without an account, still checking every file's size and sha1.
+  never shows the sign-in sheet. The launcher downloads Minecraft from Mojang without an account, still checking every file's size and sha1.
 - Offline skins and capes: the launcher passes `HORIZON_OFFLINE_SKIN`/`_MODEL` and
   `HORIZON_OFFLINE_CAPE` (`launcher/src/skins.rs`); the client reads them
   (`horizon-client-render/src/skins.rs`, `offline_skin`, `offline_cape`).

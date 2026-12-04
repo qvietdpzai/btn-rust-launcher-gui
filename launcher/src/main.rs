@@ -1729,8 +1729,8 @@ impl Launcher {
         cx.notify();
     }
 
-    /// Prepares the selected version, its Minecraft files from the player's install or, for an
-    /// owner who asks, from Mojang.
+    /// Prepares the selected version, its Minecraft files from the player's install or from
+    /// Mojang.
     fn prepare(&mut self, from: backend::MinecraftFrom) {
         let Some(tag) = self.selected().cloned() else {
             return;
@@ -3417,12 +3417,11 @@ impl Launcher {
         let left = self.download_left();
         let steps = self.preparing.then(|| self.steps(&version, left));
 
-        // Not prepared: an owner can have Horizon download Minecraft from Mojang; without an
-        // owner there is nothing to play, so signing in comes first.
+        // Not prepared: anyone can have Horizon download Minecraft from Mojang; an account is never needed.
         let first = (!prepared && !self.preparing)
             .then_some(self.owner_shown())
             .flatten();
-        // No launcher folder with Minecraft on this computer: an owner needs none.
+        // No launcher folder with Minecraft on this computer: nobody needs one.
         let no_install = self.settings.minecraft_dir.is_none();
         let resources_value = match first {
             _ if self.preparing => tr("Preparing…").to_string(),
@@ -3435,6 +3434,11 @@ impl Launcher {
                 &[("version", &version)],
             ),
             // No owner never stops this fork (`owner_shown`): what is prepared.
+            // No account and no install: the download is not gated on ownership.
+            None if no_install && !prepared => trf(
+                "Not prepared. Play downloads Minecraft {version} from Mojang and prepares it.",
+                &[("version", &version)],
+            ),
             Some(false) | None => backend::resources_summary(prepared, !silent, &version),
         };
         let mut prepare = button(
@@ -3497,17 +3501,21 @@ impl Launcher {
                     cx.notify();
                 }),
             )),
+            // No account and no install: the same download, offered to anyone.
+            None if no_install && !prepared => div().child(
+                button("prepare-download", "Download and prepare", Kind::Secondary, &t).on_click(
+                    cx.listener(|this, _: &ClickEvent, _, cx| {
+                        this.prepare(backend::MinecraftFrom::Mojang);
+                        cx.notify();
+                    }),
+                ),
+            ),
             None => div().child(prepare),
         };
-        let owner = self.owner == Some(true);
         let minecraft = self.settings.minecraft_dir.as_deref().map_or_else(
             || {
                 div()
-                    .child(if owner {
-                        tr("None needed: Horizon downloads Minecraft from Mojang for your account.")
-                    } else {
-                        tr("Not found. Choose the folder where your launcher keeps Minecraft.")
-                    })
+                    .child(tr("None needed: Horizon downloads Minecraft from Mojang."))
                     .into_any_element()
             },
             |p| {
