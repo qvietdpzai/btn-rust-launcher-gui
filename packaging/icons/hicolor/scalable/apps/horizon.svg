@@ -1,10 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
-  <title>Horizon</title>
-  <clipPath id="tile"><rect width="16" height="16" rx="3.5"/></clipPath>
-  <g clip-path="url(#tile)">
-    <rect width="16" height="16" fill="#16181f"/>
-    <g fill="#ecedf3"><rect x="4" y="3" width="2" height="4"/><rect x="10" y="3" width="2" height="4"/></g>
-    <g fill="#ecedf3" opacity=".36"><rect x="4" y="8" width="2" height="4"/><rect x="10" y="8" width="2" height="4"/></g>
-    <rect y="7" width="16" height="1" fill="#9a86ff"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>BTN Rust Launcher</title>
+  <rect x="0" y="0" width="1024" height="1024" rx="224" fill="#16181f"/>
+  <path d="M380 190H696A56 56 0 0 1 752 246V694A56 56 0 0 1 696 750H380Z" fill="#ecedf3"/>
+  <rect x="272" y="190" width="112" height="560" fill="#ecedf3"/>
+  <path d="M384 302H592A48 48 0 0 1 640 350V370A48 48 0 0 1 592 418H384Z" fill="#16181f"/>
+  <path d="M384 522H592A48 48 0 0 1 640 570V590A48 48 0 0 1 592 638H384Z" fill="#16181f"/>
+  <rect x="224" y="800" width="576" height="48" fill="#9a86ff"/>
 </svg>
