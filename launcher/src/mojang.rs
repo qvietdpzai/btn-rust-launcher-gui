@@ -291,7 +291,7 @@ pub(crate) fn relative(path: &str) -> Result<PathBuf, String> {
 
 /// Whether a library's rules let this system (`osx`, `windows`, `linux`) use it: the last
 /// rule that matches decides.
-fn allowed(library: &Value, os: &str) -> bool {
+pub(crate) fn allowed(library: &Value, os: &str) -> bool {
     let Some(rules) = library["rules"].as_array() else {
         return true;
     };
@@ -299,6 +299,15 @@ fn allowed(library: &Value, os: &str) -> bool {
         .iter()
         .rfind(|rule| rule["os"]["name"].as_str().is_none_or(|name| name == os))
         .is_some_and(|rule| rule["action"] == "allow")
+}
+
+/// This system's name in Mojang's version files.
+pub(crate) fn os_name() -> &'static str {
+    match std::env::consts::OS {
+        "macos" => "osx",
+        "windows" => "windows",
+        _ => "linux",
+    }
 }
 
 /// The classifier holding a library's natives for `os` (`natives-osx`), from its `natives` map;

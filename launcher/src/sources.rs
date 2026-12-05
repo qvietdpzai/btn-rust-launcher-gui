@@ -321,6 +321,44 @@ pub fn find(dir: &Path, pins: &Pins) -> Result<Found, String> {
     })
 }
 
+/// The first file the version's own JSON names that `dir` lacks, in the official layout:
+/// the version JSON itself, a library this system uses, or the asset index. `None` when all
+/// are there (a version JSON that is missing or unreadable counts as missing).
+pub fn missing_file(dir: &Path, version: &str) -> Option<String> {
+    let manifest = format!("versions/{version}/{version}.json");
+    let text = match fs::read_to_string(dir.join(&manifest)) {
+        Ok(text) => text,
+        Err(_) => return Some(manifest),
+    };
+    let json: Value = match serde_json::from_str(&text) {
+        Ok(json) => json,
+        Err(_) => return Some(manifest),
+    };
+    let os = crate::mojang::os_name();
+    if let Some(libraries) = json["libraries"].as_array() {
+        for library in libraries {
+            if !crate::mojang::allowed(library, os) {
+                continue;
+            }
+            let Some(path) = library["downloads"]["artifact"]["path"].as_str() else {
+                continue;
+            };
+            let Ok(relative) = crate::mojang::relative(path) else {
+                continue;
+            };
+            if !dir.join("libraries").join(relative).is_file() {
+                return Some(format!("libraries/{path}"));
+            }
+        }
+    }
+    if let Some(id) = json["assetIndex"]["id"].as_str() {
+        if !dir.join("assets").join("indexes").join(format!("{id}.json")).is_file() {
+            return Some(format!("assets/indexes/{id}.json"));
+        }
+    }
+    None
+}
+
 /// The error when no folder has the pinned version: every folder looked in with what it
 /// lacks, and what the player can do about it (#419, #693). When the chosen folder is inside a
 /// launcher Horizon knows, the advice names it: a Prism or MultiMC instance downloads the game
@@ -638,4 +676,42 @@ pub(crate) fn junction(target: &Path, link: &Path) -> std::io::Result<()> {
 
 #[cfg(test)]
 #[path = "sources_tests.rs"]
-mod tests;
+mod sources_tests;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A partial official install: the version JSON names a library or asset that is not there.
+    #[test]
+    fn missing_file_reports_the_first_file_a_partial_install_lacks() {
+        let dir =
+            std::env::temp_dir().join(format!("horizon-sources-missing-file-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        let version_json = dir.join("versions/26.3/26.3.json");
+        // No version JSON yet.
+        assert_eq!(
+            missing_file(&dir, "26.3"),
+            Some("versions/26.3/26.3.json".to_string())
+        );
+        fs::create_dir_all(version_json.parent().unwrap()).unwrap();
+        fs::write(
+            &version_json,
+            r#"{"libraries":[{"downloads":{"artifact":{"path":"a/b/c.jar"}}},{"downloads":{"artifact":{"path":"mac/only.jar"}},"rules":[{"action":"allow","os":{"name":"osx"}}]}],"assetIndex":{"id":"17"}}"#,
+        )
+        .unwrap();
+        // The library every system uses comes first; the mac-only library is never required.
+        assert_eq!(
+            missing_file(&dir, "26.3"),
+            Some("libraries/a/b/c.jar".to_string())
+        );
+        let library = dir.join("libraries/a/b/c.jar");
+        fs::create_dir_all(library.parent().unwrap()).unwrap();
+        fs::write(&library, b"jar").unwrap();
+        fs::create_dir_all(dir.join("assets/indexes")).unwrap();
+        fs::write(dir.join("assets/indexes/17.json"), b"{}").unwrap();
+        assert_eq!(missing_file(&dir, "26.3"), None);
+        let _ = fs::remove_dir_all(&dir);
+    }
+}

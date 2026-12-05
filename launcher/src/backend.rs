@@ -2454,7 +2454,19 @@ pub fn preparer(
                 assets_folder(resolved, &chosen, &version, log)
             } else {
                 match resolved? {
-                    sources::Resolved::Folder(dir) => dir,
+                    sources::Resolved::Folder(dir) => match sources::missing_file(&dir, &version) {
+                        None => dir,
+                        Some(missing) => {
+                            log(format!(
+                                "Minecraft {version} in {} lacks {missing}; downloading the missing files from Mojang",
+                                dir.display()
+                            ));
+                            download_from_mojang(&pins, &own, &fetch, log).map_err(|e| {
+                                format!("Minecraft {version} in {} lacks {missing}.", dir.display()) + &e
+                            })?;
+                            own
+                        }
+                    },
                     sources::Resolved::NotFound(checked) => {
                         let not_found = sources::not_found(&version, &checked, minecraft);
                         download_from_mojang(&pins, &own, &fetch, log).map_err(|e| not_found + &e)?;
@@ -4833,6 +4845,7 @@ pub fn {f}("
         };
         let preparer = public("preparer");
         assert!(preparer.contains("download_from_mojang("));
+        assert!(preparer.contains("sources::missing_file("));
         assert!(!preparer.contains("has_owner"));
         assert!(!preparer.contains("account::launch("));
         assert!(!preparer.contains("launch_for_game("));
