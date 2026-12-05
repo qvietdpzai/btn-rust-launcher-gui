@@ -20,6 +20,10 @@ pub struct Player {
     pub uuid: String,
     pub token: String,
     pub xuid: String,
+    /// A Microsoft account with its Minecraft token (`true`), or an offline name this fork plays
+    /// without one (`false`, `account::java_player`): then the game gets no token, `legacy` as its
+    /// user type, and the offline UUID of the name.
+    pub online: bool,
 }
 
 impl std::fmt::Debug for Player {
@@ -371,14 +375,21 @@ pub fn command(version: &Value, launch: &Launch) -> Result<Command, String> {
     let game_assets = game_assets(version, launch.minecraft, launch.game_dir)?;
     let path = |p: &Path| p.to_string_lossy().into_owned();
     let p = launch.player;
+    // An offline player has no token and no Xbox id: vanilla's own launcher fills `legacy` in
+    // there, and the game never sends an empty token to a server.
+    let (token, xuid, user_type) = if p.online {
+        (p.token.clone(), p.xuid.clone(), "msa")
+    } else {
+        (String::new(), String::new(), "legacy")
+    };
     let vars: HashMap<&str, String> = HashMap::from([
         ("auth_player_name", p.name.clone()),
         ("auth_uuid", p.uuid.clone()),
-        ("auth_access_token", p.token.clone()),
-        ("auth_session", format!("token:{}:{}", p.token, p.uuid)),
-        ("auth_xuid", p.xuid.clone()),
+        ("auth_access_token", token.clone()),
+        ("auth_session", format!("token:{token}:{}", p.uuid)),
+        ("auth_xuid", xuid.clone()),
         ("clientid", String::new()),
-        ("user_type", "msa".into()),
+        ("user_type", user_type.into()),
         ("user_properties", "{}".into()),
         ("version_name", id.to_string()),
         (

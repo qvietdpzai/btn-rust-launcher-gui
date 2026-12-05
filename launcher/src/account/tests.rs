@@ -719,6 +719,38 @@ fn offline_names_play_without_an_owner_in_this_fork() {
 }
 
 #[test]
+fn java_edition_plays_offline_in_this_fork() {
+    // No account at all: the offline name that plays, under vanilla's offline id, no token.
+    let (m, ep) = mock(|_| {});
+    let store = MemoryStore::default();
+    let mut accounts = Accounts::default();
+    accounts
+        .play_as(&store, Player::Offline("Builder_1".into()))
+        .unwrap();
+    let p = java_player_with(&ep, Some("test-client"), &store, &mut accounts).unwrap();
+    assert!(!p.online && p.token.is_empty() && p.xuid.is_empty());
+    assert_eq!(p.name, "Builder_1");
+    assert_eq!(
+        p.uuid,
+        format!(
+            "{:032x}",
+            horizon_protocol::crypto::offline_uuid("Builder_1")
+        )
+    );
+    assert!(m.lock().unwrap().log.is_empty(), "no request is made");
+    // No offline name either: `Player`.
+    let mut accounts = Accounts::default();
+    let p = java_player_with(&ep, Some("test-client"), &store, &mut accounts).unwrap();
+    assert!(!p.online && p.name == "Player");
+    // An account that owns the game still plays online, with its token.
+    let (_, ep) = mock(|_| {});
+    let mut accounts = signed_in(&store, &secrets("mc-token", true));
+    let p = java_player_with(&ep, Some("test-client"), &store, &mut accounts).unwrap();
+    assert!(p.online);
+    assert_eq!((p.name.as_str(), p.token.as_str()), ("Notch", "mc-token"));
+}
+
+#[test]
 fn the_developer_option_plays_offline_names_without_an_owner() {
     let store = MemoryStore::default();
     let mut accounts = Accounts::default();
@@ -1227,12 +1259,11 @@ fn the_java_edition_plays_as_an_owner_even_offline() {
     // No network: the last token of an account that owned the game.
     let player = java_player_with(&offline(), Some("test-client"), &store, &mut accounts).unwrap();
     assert_eq!(player.token, "mc-token");
-    // Never for an account that doesn't own it.
+    // An account that doesn't own it: this fork (`GATE_OPEN`) plays offline instead, with no
+    // token, under the name that plays.
     let mut accounts = signed_in(&store, &secrets("mc-token", false));
-    assert_eq!(
-        java_player_with(&offline(), Some("test-client"), &store, &mut accounts).unwrap_err(),
-        NoOwner.to_string()
-    );
+    let player = java_player_with(&offline(), Some("test-client"), &store, &mut accounts).unwrap();
+    assert!(!player.online && player.token.is_empty() && player.name == "Player");
 }
 
 /// A secrets file of the test's own, gone first.

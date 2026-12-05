@@ -81,6 +81,13 @@ token renewal (below) if due, then entitlements and profile. When there is no ac
 renewed (no network) or it doesn't own the game, the game starts without a session, offline, under
 an offline name or the game's own. Offline names can be added without an account.
 
+A Java instance (`backend::java_game`) plays the same way in this fork (2026-12-05): when no
+account in the launcher owns the game, `account::java_player` gives the game the offline name that
+plays (`account offline`, else `Player`), its vanilla offline UUID
+(`UUID.nameUUIDFromBytes("OfflinePlayer:<name>")`), `legacy` as the user type and no token, so
+Minecraft: Java Edition starts with no Microsoft account at all. An account that owns the game
+still plays online, with its token, as before.
+
 Each account's keychain item keeps the last ownership answer (`owns`): it says whether the account
 owns the game.
 

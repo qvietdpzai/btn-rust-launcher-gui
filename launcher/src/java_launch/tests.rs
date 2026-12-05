@@ -23,7 +23,48 @@ fn player() -> Player {
         uuid: "069a79f444e94726a5befca90e38aaf5".into(),
         token: "mc-token".into(),
         xuid: "2535400000000000".into(),
+        online: true,
     }
+}
+
+#[test]
+fn an_offline_player_gets_no_token_and_legacy_as_its_user_type() {
+    let dir = scratch("offline-player");
+    let (mc, game, natives) = (dir.join("mc"), dir.join("game"), dir.join("natives"));
+    let java = dir.join("java");
+    let p = Player {
+        name: "Builder_1".into(),
+        uuid: "8d7a4f4f6a0d3b0e9d6f0a3f53f1a3a1".into(),
+        token: String::new(),
+        xuid: String::new(),
+        online: false,
+    };
+    let extra: Vec<String> = Vec::new();
+    let launch = Launch {
+        minecraft: &mc,
+        game_dir: &game,
+        natives: &natives,
+        java: &java,
+        memory_mb: 2048,
+        jvm_args: &extra,
+        player: &p,
+        os: "linux",
+        window: None,
+        server: None,
+    };
+    let cmd = command(&modern(), &launch).unwrap();
+    let a = args(&cmd);
+    let at = |s: &str| {
+        a.iter()
+            .position(|x| x == s)
+            .unwrap_or_else(|| panic!("no {s} in {a:?}"))
+    };
+    assert_eq!(a[at("--username") + 1], "Builder_1");
+    assert_eq!(a[at("--uuid") + 1], "8d7a4f4f6a0d3b0e9d6f0a3f53f1a3a1");
+    assert_eq!(a[at("--accessToken") + 1], "");
+    assert_eq!(a[at("--xuid") + 1], "");
+    assert_eq!(a[at("--userType") + 1], "legacy");
+    assert!(a.iter().all(|arg| arg != "2535400000000000"));
 }
 
 fn args(cmd: &Command) -> Vec<String> {

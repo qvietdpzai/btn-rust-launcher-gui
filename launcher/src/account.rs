@@ -2434,7 +2434,9 @@ fn account_sessions_until(
 /// Who plays the real Minecraft: Java Edition (a Java instance), past the owner gate itself
 /// ([`launch`]): the selected account when it owns the game, else one that does. With no answer
 /// from the services, an account that owned it plays with its last token. Mojang's game takes the
-/// token on its command line, as Mojang's launcher gives it; that command is never logged.
+/// token on its command line, as Mojang's launcher gives it; that command is never logged. This
+/// fork (`GATE_OPEN`) plays with no account at all too: offline, under the offline name that plays
+/// (`offline_java_player`).
 pub fn java_player() -> Result<crate::java_launch::Player, String> {
     let mut accounts = Accounts::load();
     let player = java_player_with(
@@ -2455,24 +2457,46 @@ fn java_player_with(
     store: &dyn SecretStore,
     accounts: &mut Accounts,
 ) -> Result<crate::java_launch::Player, String> {
-    let pass = launch(ep, client_id, store, accounts).map_err(|e| e.to_string())?;
+    let pass = match launch(ep, client_id, store, accounts) {
+        Ok(pass) => pass,
+        // This fork (`GATE_OPEN`): with no account that owns the game, Java Edition still plays,
+        // offline, as `launch_for_game` lets the game itself.
+        Err(NoOwner) if GATE_OPEN => Launch::default(),
+        Err(e) => return Err(e.to_string()),
+    };
     let kept = || {
         let order = accounts.selected().into_iter().chain(&accounts.accounts);
         order
             .into_iter()
             .find_map(|a| Some((a.clone(), secrets_in(store, &a.uuid).filter(|s| s.owns)?)))
     };
-    let (account, secrets) = pass
-        .session
-        .or(pass.owner)
-        .or_else(kept)
-        .ok_or_else(|| NoOwner.to_string())?;
+    let Some((account, secrets)) = pass.session.or(pass.owner).or_else(kept) else {
+        return Ok(offline_java_player(accounts));
+    };
     Ok(crate::java_launch::Player {
         name: account.name,
         uuid: account.uuid,
         token: secrets.minecraft_token,
         xuid: secrets.xuid.unwrap_or_default(),
+        online: true,
     })
+}
+
+/// Who plays Minecraft: Java Edition with no Microsoft account at all: the offline name that
+/// plays (`account offline`), else `Player`, under vanilla's offline id
+/// (`UUID.nameUUIDFromBytes("OfflinePlayer:<name>")`) and with no token.
+fn offline_java_player(accounts: &Accounts) -> crate::java_launch::Player {
+    let name = accounts
+        .offline_selected
+        .clone()
+        .unwrap_or_else(|| "Player".to_string());
+    crate::java_launch::Player {
+        uuid: format!("{:032x}", horizon_protocol::crypto::offline_uuid(&name)),
+        name,
+        token: String::new(),
+        xuid: String::new(),
+        online: false,
+    }
 }
 
 #[cfg(test)]
