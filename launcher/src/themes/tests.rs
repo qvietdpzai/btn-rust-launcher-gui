@@ -197,3 +197,10 @@ fn a_typed_colour_is_worn_as_is_and_survives_settings_json() {
     let (_, vs, vl) = hsl(0x6b4bff);
     assert!((h - 120.).abs() < 1. && (s - vs).abs() < 0.02 && (l - vl).abs() < 0.02);
 }
+
+#[test]
+fn the_default_accent_is_the_launchers_rust() {
+    assert_eq!(Accent::default(), Accent::RUST);
+    assert_eq!(Accent::RUST.hex(), "#e8612c");
+    assert_eq!(Accent::parse("rust"), Some(Accent::RUST));
+}

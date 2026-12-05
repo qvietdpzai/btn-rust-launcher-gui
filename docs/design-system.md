@@ -324,21 +324,21 @@ as `--glass-*`.
   saturated 140 %, under white at 6 % and the accent's dark violet (`base`) at 22 %. Menus and
   popovers take the same glass with a shadow (the mockup's darker `hzl-float` read as another
   material beside the cards); toasts keep it. Corners (`glass::radius`): dialogs 12, panels 10,
-  menus 8, the Play group 7, rows and chips 6, buttons and tabs 5. No pixel steps, no strokes.
+  menus 8, the Play group 7, rows and chips 6, buttons and tabs 5. No strokes, except the drawn title bar's 2 px accent line.
 - **Motion as the website plays it** (`launcher/src/motion.rs`): hovers ease over `quick`'s
   150 ms curve, toasts and a new page arrive as `hzl-pop` (a fade and a 6 px rise over 200 ms,
   `cubic-bezier(0.2, 0.7, 0.2, 1)`), a switch's knob slides for 200 ms. Menus open at once. Under
   reduced motion each is drawn where it ends.
 - **Light**: plates are white at 84 % over the dawn sky washed with white (55 %), so the page
   reads white; icons and text on the accent keep `on-accent`.
-- **One accent, mixed like the mockup.** `accent` (`#6b4bff`) fills the main action;
+- **One accent, mixed like the mockup.** `accent` (the launcher's rust `#e8612c` by default, Horizon's violet `#6b4bff` when it is picked) fills the main action;
   `accent-soft` (half accent, half white in OKLab) draws progress, ticks, links and the focus ring;
   text on the accent turns dark when a player's accent is light. `Glass::new` does the mockup's
   `color-mix` sums, so a player's own accent comes out as the website's would.
 - **White text at a few opacities** (`glass::ink`: 100, 80, 70, 60, 50, 45, 40 %) and white fills
   for states (`glass::fill`: hover 5 %, field 7 %, button 8 %, selected 10 %, active 12 %).
   Live `#4ade80`, busy `#f2c46b`, destructive `#ff8a8a`.
-- **Type**: Geist for everything; Bricolage Grotesque SemiBold for page, instance and dialog names,
+- **Type**: Geist for everything; Bricolage Grotesque Bold for page, instance and dialog names,
   at the optical size a browser picks for them: `Bricolage Grotesque Display` (56) and
   `Bricolage Grotesque Heading` (28), cut by `tools/bake_bricolage.py`.
 - **Icons**: Hugeicons' free set (MIT), the ones the mockup uses, stroked 1.6 in the text colour

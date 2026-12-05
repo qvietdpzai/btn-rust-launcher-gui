@@ -1,7 +1,7 @@
 //! The launcher's glass look ("Glass" in `docs/design-system.md`), from Anthony S.'s mockup
 //! (horizon-site `app/launcher/launcher.css` and `components/launcher/launcher-ui.tsx`): frosted
 //! plates over the pixel sunset, white text at a few opacities, one accent. Geist sets the text,
-//! Bricolage Grotesque the headings (SemiBold, at the optical size a browser picks for each).
+//! Bricolage Grotesque the headings (Bold, at the optical size a browser picks for each).
 //!
 //! The mockup derives its colours with CSS `color-mix`: [`Glass::new`] does the same sums, so a
 //! player's own accent comes out as it does on the website.

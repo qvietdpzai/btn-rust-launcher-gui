@@ -1,0 +1,52 @@
+name: android-game
+
+on:
+  push:
+    branches: [main]
+    paths: ['crates/**', 'Cargo.toml', 'Cargo.lock', '.github/workflows/android-game.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  HORIZON_TELEMETRY_URL: "off"
+
+jobs:
+  cross:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: The Android SDK and NDK
+        run: |
+          set -e
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          TOOLS="$SDK/cmdline-tools/latest/bin"
+          if [ ! -x "$TOOLS/sdkmanager" ]; then TOOLS="$(dirname "$(find "$SDK" -name sdkmanager -type f | head -n 1)")"; fi
+          yes | "$TOOLS/sdkmanager" --licenses > /dev/null || true
+          "$TOOLS/sdkmanager" --install "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
+          NDK="$(dirname "$(find "$SDK/ndk/27.2.12479018" -name aarch64-linux-android35-clang -type f | head -n 1)")"
+          echo "NDK_BIN=$NDK" >> "$GITHUB_ENV"
+      - name: Cross-compile the game (report only)
+        continue-on-error: true
+        env:
+          CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER: ${{ env.NDK_BIN }}/aarch64-linux-android35-clang
+          CC_aarch64_linux_android: ${{ env.NDK_BIN }}/aarch64-linux-android35-clang
+          CXX_aarch64_linux_android: ${{ env.NDK_BIN }}/aarch64-linux-android++35-clang
+        run: |
+          cargo build -p horizon-client --target aarch64-linux-android --no-default-features 2>&1 | tee android-cross.log
+          exit ${PIPESTATUS[0]}
+      - name: Keep the log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-cross-log
+          path: android-cross.log
