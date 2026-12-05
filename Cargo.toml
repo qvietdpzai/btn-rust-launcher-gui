@@ -8,6 +8,8 @@ members = [
     "crates/horizon-hdr",
     "crates/horizon-world",
     "crates/horizon-client",
+    # The Android host: winit's NativeActivity entry and one wgpu frame (docs/android-port.md, M1).
+    "crates/horizon-android",
     "crates/horizon-client-lib",
     "crates/horizon-client-core",
     "crates/horizon-client-input",

@@ -52,3 +52,63 @@ jobs:
         with:
           name: android-cross-log
           path: android-cross.log
+
+  # M1 (docs/android-port.md): the host crate as an APK a device installs — winit's NativeActivity
+  # entry, a wgpu surface on Vulkan or GLES and one cleared frame. Signed with the keystore the
+  # companion app uses, so `adb install` takes it.
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: The Android SDK, NDK and build tools
+        run: |
+          set -e
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          TOOLS="$SDK/cmdline-tools/latest/bin"
+          if [ ! -x "$TOOLS/sdkmanager" ]; then TOOLS="$(dirname "$(find "$SDK" -name sdkmanager -type f | head -n 1)")"; fi
+          yes | "$TOOLS/sdkmanager" --licenses > /dev/null || true
+          "$TOOLS/sdkmanager" --install "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
+          NDK="$(dirname "$(find "$SDK/ndk/27.2.12479018" -name aarch64-linux-android35-clang -type f | head -n 1)")"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "NDK_BIN=$NDK" >> "$GITHUB_ENV"
+          echo "BUILD_TOOLS=$SDK/build-tools/35.0.0" >> "$GITHUB_ENV"
+      - name: Build the Android host
+        env:
+          CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER: ${{ env.NDK_BIN }}/aarch64-linux-android35-clang
+          CC_aarch64_linux_android: ${{ env.NDK_BIN }}/aarch64-linux-android35-clang
+          CXX_aarch64_linux_android: ${{ env.NDK_BIN }}/aarch64-linux-android++35-clang
+          AR_aarch64_linux_android: ${{ env.NDK_BIN }}/llvm-ar
+          RANLIB_aarch64_linux_android: ${{ env.NDK_BIN }}/llvm-ranlib
+        run: cargo build -p horizon-android --target aarch64-linux-android --release
+      - name: Package and sign the APK
+        run: |
+          set -e
+          "$BUILD_TOOLS/aapt2" link \
+            --manifest crates/horizon-android/AndroidManifest.xml \
+            -I "$ANDROID_HOME/platforms/android-35/android.jar" \
+            --min-sdk-version 24 --target-sdk-version 35 \
+            -o horizon-android-unsigned.apk
+          mkdir -p apk-lib/arm64-v8a
+          cp target/aarch64-linux-android/release/libhorizon_android.so apk-lib/arm64-v8a/
+          (cd apk-lib && zip -q -r "$GITHUB_WORKSPACE/horizon-android-unsigned.apk" lib)
+          "$BUILD_TOOLS/zipalign" -f 4 horizon-android-unsigned.apk horizon-android-aligned.apk
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks android/keystore/btn-release.p12 --ks-type PKCS12 \
+            --ks-pass pass:btn-rust-launcher --ks-key-alias btn --key-pass pass:btn-rust-launcher \
+            --out horizon-android.apk horizon-android-aligned.apk
+          "$BUILD_TOOLS/apksigner" verify --print-certs horizon-android.apk
+          sha256sum horizon-android.apk > SHA256SUMS.android-game
+      - uses: actions/upload-artifact@v4
+        with:
+          name: horizon-android-apk
+          path: |
+            horizon-android.apk
+            SHA256SUMS.android-game

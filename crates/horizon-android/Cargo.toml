@@ -1,0 +1,28 @@
+[package]
+name = "horizon-android"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Android host for Horizon: the NativeActivity entry and one wgpu frame (docs/android-port.md, M1)"
+publish = false
+autobins = false
+autotests = false
+autoexamples = false
+
+# `android-activity`'s NativeActivity glue loads `libhorizon_android.so`, named by
+# `android.app.lib_name` in AndroidManifest.xml.
+[lib]
+name = "horizon_android"
+crate-type = ["cdylib"]
+
+[dependencies]
+# `android-native-activity`: winit's Android backend needs one of android-activity's two entry
+# points picked; AndroidManifest.xml runs `android.app.NativeActivity`.
+winit = { version = "0.30.13", features = ["android-native-activity"] }
+# Vulkan and GLES, the two backends an Android device offers.
+wgpu = { version = "30.0.1", default-features = false, features = ["std", "parking_lot", "vulkan", "gles", "wgsl"] }
+pollster = "0.4"
+
+[lints]
+workspace = true

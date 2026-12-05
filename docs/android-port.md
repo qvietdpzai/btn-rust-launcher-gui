@@ -14,7 +14,7 @@ Run `horizon-client` (wgpu) on Android aarch64. The GPUI launcher is desktop-onl
 | Step | Description | Acceptance check |
 |------|-------------|------------------|
 | M0 ✅ | Cross-compile green | `cargo build -p horizon-client --target aarch64-linux-android --no-default-features` succeeds (2026-12-05, run 47479492723: `Finished dev profile … in 2m 32s`) |
-| M1 | `cdylib` + `android-activity` `NativeActivity`, wgpu surface on Vulkan/GLES, one frame on a device/emulator, APK signed by CI | App launches, clears to a colour, no crash |
+| M1 | `cdylib` + `android-activity` `NativeActivity`, wgpu surface on Vulkan/GLES, one frame on a device/emulator, APK signed by CI | Code and APK build done (`crates/horizon-android`, `android-game.yml`'s `apk` job); **not yet run on a device** — the acceptance check is still open |
 | M2 | Resources (prepared 26.3 assets): bundle in the APK or download on first run, `--resources`/`HORIZON_*` | Game reaches the main menu with textures |
 | M3 | Touch + gamepad + on-screen keyboard (`osk.rs`), menus without a mouse | Can navigate menus, type in chat, play with touch/gamepad |
 | M4 | Saves, audio, performance | World saves persist, audio plays, 30 fps+ on mid-range device |
@@ -31,6 +31,27 @@ Three changes, each found from the previous run's log:
    `learn_layout` is a no-op there (`key_without_modifiers` is a desktop-only winit extension).
 
 The cross-compile step is still `continue-on-error` and report-only; it can gate main once M1 lands.
+
+## M1: the host crate, and what is still open
+
+`crates/horizon-android` is a `cdylib` for `aarch64-linux-android` with no Java or Kotlin:
+
+- `android_main(app: AndroidApp)` is the entry `android-activity`'s NativeActivity glue calls by
+  symbol; the event loop is built with `with_android_app(app)`.
+- `Gpu::new` opens a wgpu instance for the winit window, picks an adapter with a compatible
+  surface (Vulkan, then GLES through wgpu's `vulkan`/`gles` features), configures an sRGB surface
+  (`present_mode: Fifo`) and draws one frame cleared to a green.
+- `crates/horizon-android/AndroidManifest.xml` runs `android.app.NativeActivity` with
+  `android.app.lib_name = horizon_android` (the `.so`'s name), min SDK 24.
+- `.github/workflows/android-game.yml`'s `apk` job builds the crate, links the manifest with
+  `aapt2`, adds `lib/arm64-v8a/libhorizon_android.so`, `zipalign`s, signs with
+  `android/keystore/btn-release.p12` and keeps `horizon-android.apk` + its SHA-256 as artifacts.
+
+Still open on M1: nobody has installed that APK on a device or emulator, so "launches, clears to a
+colour, no crash" is unproven. `adb install -r horizon-android.apk` and `adb logcat` would settle
+it; the host prints its adapter and any surface/adapter/device error on stderr, which Android
+DROPS unless it is turned into logcat lines, so `android_logger` is a TODO for the first device
+test.
 
 ## Known blockers to prove at M0 (name the file)
 - `crates/horizon-client/src/game.rs` window creation (~line 17045, Wayland app id, desktop window attributes)

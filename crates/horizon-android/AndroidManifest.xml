@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Horizon on Android (docs/android-port.md, M1). No Java or Kotlin: `NativeActivity` loads the
+     cdylib named by `android.app.lib_name`, whose symbol `android_main` is the entry. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="dev.btn.horizon">
+
+    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="35" />
+
+    <uses-feature android:glEsVersion="0x00030000" android:required="false" />
+
+    <application
+        android:label="Horizon"
+        android:hasCode="false">
+
+        <activity
+            android:name="android.app.NativeActivity"
+            android:exported="true"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|density">
+
+            <meta-data
+                android:name="android.app.lib_name"
+                android:value="horizon_android" />
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+    </application>
+
+</manifest>
