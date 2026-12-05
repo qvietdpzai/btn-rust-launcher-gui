@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BTN Rust Launcher</string>
+    <string name="nav_servers">Máy chủ</string>
+    <string name="nav_releases">Bản phát hành</string>
+    <string name="nav_about">Giới thiệu</string>
+
+    <string name="title_servers">Máy chủ</string>
+    <string name="title_releases">Bản phát hành</string>
+
+    <string name="action_refresh">Làm mới</string>
+    <string name="action_retry">Thử lại</string>
+    <string name="action_add">Thêm</string>
+    <string name="action_add_server">Thêm máy chủ</string>
+    <string name="action_cancel">Hủy</string>
+    <string name="action_delete">Xóa</string>
+
+    <string name="default_port">25565</string>
+    <string name="field_label">Tên</string>
+    <string name="field_host">Địa chỉ máy chủ</string>
+    <string name="field_port">Cổng</string>
+
+    <string name="empty_servers">Chưa có máy chủ nào. Thêm địa chỉ của một máy chủ Minecraft.</string>
+
+    <string name="status_pinging">Đang kiểm tra…</string>
+    <string name="status_online">Trực tuyến · %1$d/%2$d · %3$d ms</string>
+    <string name="status_offline">Ngoại tuyến · %1$s</string>
+
+    <string name="delete_server_title">Xóa máy chủ</string>
+    <string name="delete_server_message">Xóa %1$s?</string>
+
+    <string name="state_loading">Đang tải…</string>
+    <string name="error_releases">Không thể tải bản phát hành</string>
+    <string name="state_empty_releases">Chưa có bản phát hành nào.</string>
+    <string name="asset_row">%1$s · %2$s MB</string>
+
+    <string name="about_description">Máy chủ, bản phát hành và tin tức cho trình khởi chạy trên máy tính.</string>
+    <string name="about_no_minecraft">Ứng dụng này không chạy Minecraft.</string>
+    <string name="about_desktop_launcher">Trình khởi chạy máy tính</string>
+    <string name="about_source">Mã nguồn</string>
+</resources>

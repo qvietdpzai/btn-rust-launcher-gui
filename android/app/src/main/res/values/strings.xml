@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BTN Rust Launcher</string>
+    <string name="nav_servers">Servers</string>
+    <string name="nav_releases">Releases</string>
+    <string name="nav_about">About</string>
+
+    <string name="title_servers">Servers</string>
+    <string name="title_releases">Releases</string>
+
+    <string name="action_refresh">Refresh</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_add">Add</string>
+    <string name="action_add_server">Add server</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+
+    <string name="default_port">25565</string>
+    <string name="field_label">Label</string>
+    <string name="field_host">Host</string>
+    <string name="field_port">Port</string>
+
+    <string name="empty_servers">No servers yet. Add the address of a Minecraft server.</string>
+
+    <string name="status_pinging">Pinging…</string>
+    <string name="status_online">Online · %1$d/%2$d · %3$d ms</string>
+    <string name="status_offline">Offline · %1$s</string>
+
+    <string name="delete_server_title">Delete server</string>
+    <string name="delete_server_message">Remove %1$s?</string>
+
+    <string name="state_loading">Loading…</string>
+    <string name="error_releases">Could not load releases</string>
+    <string name="state_empty_releases">No releases yet.</string>
+    <string name="asset_row">%1$s · %2$s MB</string>
+
+    <string name="about_description">Servers, releases and news for the desktop launcher.</string>
+    <string name="about_no_minecraft">This app does not run Minecraft.</string>
+    <string name="about_desktop_launcher">Desktop launcher</string>
+    <string name="about_source">Source</string>
+</resources>
