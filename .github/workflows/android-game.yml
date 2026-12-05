@@ -41,6 +41,8 @@ jobs:
           CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER: ${{ env.NDK_BIN }}/aarch64-linux-android35-clang
           CC_aarch64_linux_android: ${{ env.NDK_BIN }}/aarch64-linux-android35-clang
           CXX_aarch64_linux_android: ${{ env.NDK_BIN }}/aarch64-linux-android++35-clang
+          AR_aarch64_linux_android: ${{ env.NDK_BIN }}/llvm-ar
+          RANLIB_aarch64_linux_android: ${{ env.NDK_BIN }}/llvm-ranlib
         run: |
           cargo build -p horizon-client --target aarch64-linux-android --no-default-features 2>&1 | tee android-cross.log
           exit ${PIPESTATUS[0]}
