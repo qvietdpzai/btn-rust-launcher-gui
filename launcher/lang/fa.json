@@ -349,7 +349,7 @@
   "Close launch": "بستن راه اندازی",
   "Doesn't run": "اجرا نمی شود",
   "Install Horizon first.": "ابتدا Horizon را نصب کنید.",
-  "Horizon's violet by default. Every colour keeps text as easy to read.": "بنفش Horizon به طور پیش فرض. هر رنگی خواندن متن را آسان نگه می دارد.",
+  "Rust orange by default. Every colour keeps text as easy to read.": "Rust orange by default. Every colour keeps text as easy to read.",
   "Local file · {file}": "فایل محلی · {file}",
   "Horizon's landscape. Pick a PNG, JPEG or WebP picture of your own.": "منظرهٔ Horizon. یک عکس PNG، JPEG یا WebP از خودتان انتخاب کنید.",
   "Not needed": "مورد نیاز نیست",

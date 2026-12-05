@@ -32,22 +32,22 @@ pub const FONT: &str = crate::FONT;
 pub const DISPLAY_FONT: &str = "Bricolage Grotesque Display";
 pub const HEADING_FONT: &str = "Bricolage Grotesque Heading";
 
-/// Corners, in px. No step anywhere: everything is round.
+/// Corners, in px: a slight round; this launcher is not the mockup's pill-shaped one.
 pub mod radius {
     /// Dialogs.
-    pub const MODAL: f32 = 28.;
+    pub const MODAL: f32 = 12.;
     /// Panels (the sidebar, cards, the tabbed panel).
-    pub const PANEL: f32 = 20.;
+    pub const PANEL: f32 = 10.;
     /// Menus and popovers; choice cards in dialogs.
-    pub const POPOVER: f32 = 16.;
+    pub const POPOVER: f32 = 8.;
     /// The Play group, the big icon buttons, the top bar's tab strip.
-    pub const LARGE: f32 = 14.;
+    pub const LARGE: f32 = 7.;
     /// Rows, chips, fields in dialogs.
-    pub const ROW: f32 = 12.;
+    pub const ROW: f32 = 6.;
     /// Buttons, tabs, small fields, menu rows.
-    pub const CONTROL: f32 = 10.;
+    pub const CONTROL: f32 = 5.;
     /// The sidebar rows' ⋯ button.
-    pub const SMALL: f32 = 9.;
+    pub const SMALL: f32 = 4.;
 }
 
 /// How opaque white text is in each role (the mockup's `text-white/NN`).

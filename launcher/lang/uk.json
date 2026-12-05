@@ -349,7 +349,7 @@
   "Close launch": "Закрити запуск",
   "Doesn't run": "Не працює",
   "Install Horizon first.": "Спершу встановіть Horizon.",
-  "Horizon's violet by default. Every colour keeps text as easy to read.": "Типово фіолетовий Horizon. З кожним кольором текст читається так само легко.",
+  "Rust orange by default. Every colour keeps text as easy to read.": "Rust orange by default. Every colour keeps text as easy to read.",
   "Local file · {file}": "Локальний файл · {file}",
   "Horizon's landscape. Pick a PNG, JPEG or WebP picture of your own.": "Краєвид Horizon. Виберіть власне зображення PNG, JPEG або WebP.",
   "Not needed": "Not needed",

@@ -1,11 +1,12 @@
 //! The player's own look, on top of Dark, Light or System: an accent colour and a picture behind
 //! Home.
 //!
-//! An accent is a hue, and the player may pick any of them; seven hues have names, as shortcuts.
-//! Horizon's violet is the default. Another hue turns the violet tokens (`horizon_theme::Blocks`'
-//! accent and the main action's face, bevel and lip) to it, keeping their saturation and
-//! lightness, then darkens or lightens each just enough to read as well as the violet does: white
-//! on the face at 4.5:1, the accent at 3:1 on every background.
+//! An accent is a hue, and the player may pick any of them; eight hues have names, as shortcuts.
+//! The launcher's rust is the default; Horizon's violet stays as a named accent. Another hue
+//! turns the violet tokens (`horizon_theme::Blocks`' accent and the main action's face, bevel
+//! and lip) to it, keeping their saturation and lightness, then darkens or lightens each just
+//! enough to read as well as the violet does: white on the face at 4.5:1, the accent at 3:1 on
+//! every background.
 use horizon_theme::night::{Night, SkyArt};
 use horizon_theme::{contrast, Blocks};
 use std::path::{Path, PathBuf};
@@ -13,7 +14,7 @@ use std::path::{Path, PathBuf};
 /// An accent: a hue in degrees, or none for Horizon's violet, whose tokens are the palette's own
 /// and stay untouched; and for a colour typed as hex, that colour (the glass look wears it as
 /// is, the light look takes its hue).
-#[derive(Clone, Copy, Debug, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(try_from = "String", into = "String")]
 pub struct Accent {
     hue: Option<f32>,
@@ -144,15 +145,19 @@ pub fn theme(id: Option<&str>) -> Option<&'static Theme> {
     THEMES.iter().find(|t| Some(t.id) == id)
 }
 
-/// The glass look's colour for each of [`Accent::ALL`]: the mockup's swatches.
-pub const SWATCHES: [u32; 7] = [
-    0x6b4bff, 0x2563eb, 0x0f766e, 0x15803d, 0xc2410c, 0xdc2626, 0xbe185d,
+/// The glass look's colour for each of [`Accent::ALL`]: eight swatches, rust first.
+pub const SWATCHES: [u32; 8] = [
+    0xe8612c, 0x6b4bff, 0x2563eb, 0x0f766e, 0x15803d, 0xc2410c, 0xdc2626, 0xbe185d,
 ];
 
 /// [`Accent::ALL`]'s names, in its order.
-const NAMES: [&str; 7] = ["violet", "blue", "teal", "green", "amber", "red", "pink"];
+const NAMES: [&str; 8] = ["rust", "violet", "blue", "teal", "green", "amber", "red", "pink"];
+
+/// Horizon's violet swatch, the saturation and lightness a custom hue keeps.
+const VIOLET_SWATCH: u32 = 0x6b4bff;
 
 impl Accent {
+    pub const RUST: Accent = Accent { hue: Some(16.9), rgb: None };
     pub const VIOLET: Accent = Accent {
         hue: None,
         rgb: None,
@@ -182,7 +187,8 @@ impl Accent {
         rgb: None,
     };
 
-    pub const ALL: [Accent; 7] = [
+    pub const ALL: [Accent; 8] = [
+        Self::RUST,
         Self::VIOLET,
         Self::BLUE,
         Self::TEAL,
@@ -221,10 +227,10 @@ impl Accent {
         match (Self::ALL.iter().position(|a| *a == self), self.hue) {
             (Some(i), _) => SWATCHES[i],
             (None, Some(hue)) => {
-                let (_, s, l) = hsl(SWATCHES[0]);
+                let (_, s, l) = hsl(VIOLET_SWATCH);
                 from_hsl(hue, s, l)
             }
-            (None, None) => SWATCHES[0],
+            (None, None) => VIOLET_SWATCH,
         }
     }
 
@@ -305,6 +311,12 @@ impl Accent {
         let reads = |c: u32| grounds.iter().all(|&g| contrast(c, g) >= 3.2);
         p.accent = fit(turn(p.accent), reads, if p.dark { 1. } else { -1. });
         p
+    }
+}
+
+impl Default for Accent {
+    fn default() -> Self {
+        Self::RUST
     }
 }
 

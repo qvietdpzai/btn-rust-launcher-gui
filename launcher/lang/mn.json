@@ -348,7 +348,7 @@
   "Close launch": "Эхлэлтийг хаах",
   "Doesn't run": "Гүйдэггүй",
   "Install Horizon first.": "Эхлээд Horizon суулгана уу.",
-  "Horizon's violet by default. Every colour keeps text as easy to read.": "Анхдагчаар Horizon-ийн ягаан. Өнгө бүр нь текстийг уншихад хялбар болгодог.",
+  "Rust orange by default. Every colour keeps text as easy to read.": "Rust orange by default. Every colour keeps text as easy to read.",
   "Local file · {file}": "Дотоод файл · {file}",
   "Horizon's landscape. Pick a PNG, JPEG or WebP picture of your own.": "Horizon-ийн ландшафт. Өөрийнхөө PNG, JPEG эсвэл WebP зургийг сонгоно уу.",
   "Not needed": "Шаардлагагүй",

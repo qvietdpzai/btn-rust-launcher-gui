@@ -349,7 +349,7 @@
   "Close launch": "लॉन्च बंद करें",
   "Doesn't run": "नहीं चलता",
   "Install Horizon first.": "पहले Horizon इंस्टॉल करें।",
-  "Horizon's violet by default. Every colour keeps text as easy to read.": "Horizon डिफ़ॉल्ट रूप से बैंगनी है। हर रंग पाठ को पढ़ने में आसान रखता है।",
+  "Rust orange by default. Every colour keeps text as easy to read.": "Rust orange by default. Every colour keeps text as easy to read.",
   "Local file · {file}": "स्थानीय फ़ाइल · {file}",
   "Horizon's landscape. Pick a PNG, JPEG or WebP picture of your own.": "Horizon का लैंडस्केप। अपनी खुद की PNG, JPEG या WebP तस्वीर चुनें।",
   "Not needed": "आवश्यक नहीं",

@@ -62,7 +62,7 @@ impl Launcher {
                 this.settings.theme = id.map(str::to_owned);
                 this.settings.accent = match themes::theme(id) {
                     Some(picked) => picked.accent.accent(),
-                    None => Accent::VIOLET,
+                    None => Accent::RUST,
                 };
                 this.save_settings();
                 this.restyle = true;
@@ -134,7 +134,7 @@ impl Launcher {
             Some(
                 div()
                     .child(tr(
-                        "Horizon's violet by default. Every colour keeps text as easy to read.",
+                        "Rust orange by default. Every colour keeps text as easy to read.",
                     ))
                     .into_any_element(),
             ),
@@ -151,7 +151,7 @@ impl Launcher {
         )
     }
 
-    /// The glass look's accent row (the mockup's): its seven swatches, the any-colour swatch
+    /// The glass look's accent row (the mockup's): its eight swatches, the any-colour swatch
     /// (a click shows the hue strip under them, the browser's colour picker in the mockup) and
     /// the hex field, which takes the colour as soon as it is one.
     pub(super) fn glass_accent_row(&mut self, cx: &mut Context<Self>) -> Div {
@@ -416,7 +416,7 @@ impl Launcher {
                 .on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                     let s = &mut this.settings;
                     s.appearance = Default::default();
-                    s.accent = Accent::VIOLET;
+                    s.accent = Accent::RUST;
                     s.theme = None;
                     s.glass = None;
                     s.blur = None;

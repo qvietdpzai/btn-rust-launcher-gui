@@ -349,7 +349,7 @@
   "Close launch": "إغلاق التشغيل",
   "Doesn't run": "لا يعمل",
   "Install Horizon first.": "قم بتثبيت هورايزون أولاً.",
-  "Horizon's violet by default. Every colour keeps text as easy to read.": "لون هورايزون الافتراضي هو البنفسجي. يحافظ كل لون على سهولة قراءة النص.",
+  "Rust orange by default. Every colour keeps text as easy to read.": "Rust orange by default. Every colour keeps text as easy to read.",
   "Local file · {file}": "ملف محلي · {file}",
   "Horizon's landscape. Pick a PNG, JPEG or WebP picture of your own.": "خلفية هورايزون الأفقية. اختر صورة بصيغة PNG أو JPEG أو WebP خاصة بك.",
   "Not needed": "غير مطلوب",

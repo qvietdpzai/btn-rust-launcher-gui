@@ -1012,7 +1012,7 @@ pub fn page_head(title: impl Into<SharedString>, note: impl Into<SharedString>) 
         .child(
             div()
                 .font_family(horizon_theme::glass::DISPLAY_FONT)
-                .font_weight(FontWeight::SEMIBOLD)
+                .font_weight(FontWeight::BOLD)
                 .text_size(px(46.))
                 .line_height(px(46.))
                 .text_color(white(ink::FULL))

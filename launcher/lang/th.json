@@ -349,7 +349,7 @@
   "Close launch": "ปิดหน้าเปิดเกม",
   "Doesn't run": "รันไม่ได้",
   "Install Horizon first.": "ติดตั้ง Horizon ก่อน",
-  "Horizon's violet by default. Every colour keeps text as easy to read.": "สีม่วงของ Horizon เป็นค่าเริ่มต้น ทุกสียังทำให้ข้อความอ่านง่ายเท่าเดิม",
+  "Rust orange by default. Every colour keeps text as easy to read.": "Rust orange by default. Every colour keeps text as easy to read.",
   "Local file · {file}": "ไฟล์ในเครื่อง · {file}",
   "Horizon's landscape. Pick a PNG, JPEG or WebP picture of your own.": "ภาพทิวทัศน์ของ Horizon เลือกรูป PNG, JPEG หรือ WebP ของตัวเองได้",
   "Not needed": "ไม่จำเป็น",

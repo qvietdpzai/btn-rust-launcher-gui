@@ -349,7 +349,7 @@
   "Close launch": "Indítás bezárása",
   "Doesn't run": "Nem fut",
   "Install Horizon first.": "Először telepítse a Horizont.",
-  "Horizon's violet by default. Every colour keeps text as easy to read.": "A Horizon alapértelmezés szerint lila. Minden szín könnyen olvashatóvá teszi a szöveget.",
+  "Rust orange by default. Every colour keeps text as easy to read.": "Rust orange by default. Every colour keeps text as easy to read.",
   "Local file · {file}": "Helyi fájl · {file}",
   "Horizon's landscape. Pick a PNG, JPEG or WebP picture of your own.": "A horizont tája. Válasszon egy saját PNG, JPEG vagy WebP képet.",
   "Not needed": "Nem szükséges",

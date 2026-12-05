@@ -348,7 +348,7 @@
   "Close launch": "Затвори лансирање",
   "Doesn't run": "Не трчи",
   "Install Horizon first.": "Прво инсталирајте Horizon.",
-  "Horizon's violet by default. Every colour keeps text as easy to read.": "Подразумевано Horizon-ова љубичаста. Уз сваку боју текст остаје једнако читљив.",
+  "Rust orange by default. Every colour keeps text as easy to read.": "Rust orange by default. Every colour keeps text as easy to read.",
   "Local file · {file}": "Локални фајл · {file}",
   "Horizon's landscape. Pick a PNG, JPEG or WebP picture of your own.": "Horizon-ов пејзаж. Изаберите своју PNG, JPEG или WebP слику.",
   "Not needed": "Није потребно",

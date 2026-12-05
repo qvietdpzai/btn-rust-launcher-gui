@@ -348,7 +348,7 @@
   "Close launch": "ປິດການເປີດຕົວ",
   "Doesn't run": "ບໍ່ແລ່ນ",
   "Install Horizon first.": "ຕິດຕັ້ງ Horizon ທໍາອິດ.",
-  "Horizon's violet by default. Every colour keeps text as easy to read.": "Horizon's violet ຕາມຄ່າເລີ່ມຕົ້ນ. ທຸກໆສີເຮັດໃຫ້ຂໍ້ຄວາມອ່ານງ່າຍ.",
+  "Rust orange by default. Every colour keeps text as easy to read.": "Rust orange by default. Every colour keeps text as easy to read.",
   "Local file · {file}": "ໄຟລ໌ທ້ອງຖິ່ນ · {file}",
   "Horizon's landscape. Pick a PNG, JPEG or WebP picture of your own.": "ພູມສັນຖານຂອງ Horizon. ເລືອກຮູບ PNG, JPEG ຫຼື WebP ຂອງທ່ານເອງ.",
   "Not needed": "ບໍ່ຈໍາເປັນ",

@@ -201,7 +201,7 @@ impl Launcher {
                     .min_w_0()
                     .truncate()
                     .font_family(horizon_theme::glass::DISPLAY_FONT)
-                    .font_weight(FontWeight::SEMIBOLD)
+                    .font_weight(FontWeight::BOLD)
                     .text_size(px(64.))
                     .line_height(px(64.))
                     .text_color(white(ink::FULL))

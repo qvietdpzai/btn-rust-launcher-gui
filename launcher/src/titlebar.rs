@@ -48,7 +48,9 @@ pub fn render(theme: &Theme, _window: &Window) -> Option<Div> {
                 bar.child(glass::backdrop(Kind::Glass, 0.))
             })
             .when(!theme.glass, |bar| bar.bg(theme.side))
-            .text_color(theme.muted),
+            .text_color(theme.muted)
+            .border_b_2()
+            .border_color(gpui::rgb(theme.accent_choice.rgb())),
     )
 }
 
@@ -96,8 +98,8 @@ pub fn render(theme: &Theme, window: &Window) -> Option<Div> {
         })
         .when(!theme.glass, |bar| bar.bg(theme.side))
         .text_color(theme.muted)
-        .border_b_1()
-        .border_color(theme.outline)
+        .border_b_2()
+        .border_color(gpui::rgb(theme.accent_choice.rgb()))
         .child(drag);
 
     if controls.minimize {
@@ -445,8 +447,8 @@ mod windows {
                 })
                 .when(!theme.glass, |bar| bar.bg(theme.side))
                 .text_color(theme.muted)
-                .border_b_1()
-                .border_color(theme.outline)
+                .border_b_2()
+                .border_color(gpui::rgb(theme.accent_choice.rgb()))
                 .child(drag)
                 .children(
                     [Control::Minimize, Control::Maximize, Control::Close]

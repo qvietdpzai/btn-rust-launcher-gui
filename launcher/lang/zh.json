@@ -349,7 +349,7 @@
   "Close launch": "关闭启动选项",
   "Doesn't run": "无法运行",
   "Install Horizon first.": "请先安装 Horizon。",
-  "Horizon's violet by default. Every colour keeps text as easy to read.": "默认为 Horizon 紫。每种颜色都能让文字保持同样易读。",
+  "Rust orange by default. Every colour keeps text as easy to read.": "Rust orange by default. Every colour keeps text as easy to read.",
   "Local file · {file}": "本地文件 · {file}",
   "Horizon's landscape. Pick a PNG, JPEG or WebP picture of your own.": "Horizon 的风景图。可以选择你自己的 PNG、JPEG 或 WebP 图片。",
   "Not needed": "不需要",
