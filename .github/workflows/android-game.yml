@@ -96,8 +96,8 @@ jobs:
             -I "$ANDROID_HOME/platforms/android-35/android.jar" \
             --min-sdk-version 24 --target-sdk-version 35 \
             -o horizon-android-unsigned.apk
-          mkdir -p apk-lib/arm64-v8a
-          cp target/aarch64-linux-android/release/libhorizon_android.so apk-lib/arm64-v8a/
+          mkdir -p apk-lib/lib/arm64-v8a
+          cp target/aarch64-linux-android/release/libhorizon_android.so apk-lib/lib/arm64-v8a/
           (cd apk-lib && zip -q -r "$GITHUB_WORKSPACE/horizon-android-unsigned.apk" lib)
           "$BUILD_TOOLS/zipalign" -f 4 horizon-android-unsigned.apk horizon-android-aligned.apk
           "$BUILD_TOOLS/apksigner" sign \
