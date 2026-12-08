@@ -79,6 +79,7 @@ mod host {
                     power_preference: wgpu::PowerPreference::HighPerformance,
                     compatible_surface: Some(&surface),
                     force_fallback_adapter: false,
+                    ..Default::default()
                 },
             )) {
                 Ok(adapter) => adapter,
@@ -177,7 +178,7 @@ mod host {
                 ..Default::default()
             }));
             self.queue.submit([encoder.finish()]);
-            frame.present();
+            self.queue.present(frame);
         }
     }
 
@@ -195,7 +196,7 @@ mod host {
                 }
             };
             match Gpu::new(window.clone()) {
-                Some(gpu) => {
+                Some(mut gpu) => {
                     gpu.draw();
                     self.gpu = Some(gpu);
                 }
