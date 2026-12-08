@@ -20450,7 +20450,7 @@ fn run_event_loop(mut game: Game<'_>) -> Result<()> {
         return game.error.take().map_or(Ok(()), Err);
     }
     let mut split = split::Split::new(game);
-    let result = EventLoop::new()?.run_app(&mut split);
+    let result = make_event_loop()?.run_app(&mut split);
     game = split.host;
     narrator::stop();
     leave_fullscreen_after(&result, &mut game.settings);
@@ -20981,7 +20981,7 @@ fn run_loading(
         error: None,
     };
     let mut app = App::Loading(Box::new(loading));
-    let result = EventLoop::new()?.run_app(&mut app);
+    let result = make_event_loop()?.run_app(&mut app);
     narrator::stop();
     match &mut app {
         // Ready: splitscreen around P1's game.
@@ -21008,6 +21008,28 @@ fn run_loading(
 }
 
 pub use launch_api::{UsageError, exit_code};
+
+#[cfg(target_os = "android")]
+static ANDROID_APP: std::sync::Mutex<Option<winit::platform::android::activity::AndroidApp>> =
+    std::sync::Mutex::new(None);
+
+#[cfg(target_os = "android")]
+pub fn set_android_app(app: winit::platform::android::activity::AndroidApp) {
+    *ANDROID_APP.lock().unwrap() = Some(app);
+}
+
+/// Build the event loop the game runs on. Android needs the `AndroidApp` handed to
+/// `android_main`; every other target uses the plain constructor.
+pub fn make_event_loop() -> Result<EventLoop<()>, winit::event_loop::EventLoopError> {
+    #[cfg(target_os = "android")]
+    {
+        use winit::platform::android::EventLoopBuilderExtAndroid;
+        if let Some(app) = ANDROID_APP.lock().unwrap().take() {
+            return EventLoop::builder().with_android_app(app).build();
+        }
+    }
+    EventLoop::new()
+}
 
 pub fn run_with() -> Result<()> {
     let Some(mut options) = Options::read()? else {

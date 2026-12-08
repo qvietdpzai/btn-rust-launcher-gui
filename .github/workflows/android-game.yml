@@ -112,3 +112,61 @@ jobs:
           path: |
             horizon-android.apk
             SHA256SUMS.android-game
+  # M2 (docs/android-port.md): the actual game on a device, as a NativeActivity .so.
+  # Still missing resources, so it shows the "missing resources" screen until M2 finishes.
+  apk-game:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: The Android SDK, NDK and build tools
+        run: |
+          set -e
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          TOOLS="$SDK/cmdline-tools/latest/bin"
+          if [ ! -x "$TOOLS/sdkmanager" ]; then TOOLS="$(dirname "$(find "$SDK" -name sdkmanager -type f | head -n 1)")"; fi
+          yes | "$TOOLS/sdkmanager" --licenses > /dev/null || true
+          "$TOOLS/sdkmanager" --install "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
+          NDK="$(dirname "$(find "$SDK/ndk/27.2.12479018" -name aarch64-linux-android35-clang -type f | head -n 1)")"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "NDK_BIN=$NDK" >> "$GITHUB_ENV"
+          echo "BUILD_TOOLS=$SDK/build-tools/35.0.0" >> "$GITHUB_ENV"
+      - name: Build the Android game
+        env:
+          CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER: ${{ env.NDK_BIN }}/aarch64-linux-android35-clang
+          CC_aarch64_linux_android: ${{ env.NDK_BIN }}/aarch64-linux-android35-clang
+          CXX_aarch64_linux_android: ${{ env.NDK_BIN }}/aarch64-linux-android++35-clang
+          AR_aarch64_linux_android: ${{ env.NDK_BIN }}/llvm-ar
+          RANLIB_aarch64_linux_android: ${{ env.NDK_BIN }}/llvm-ranlib
+        run: cargo build -p horizon-android-game --target aarch64-linux-android --release --no-default-features
+      - name: Package and sign the APK
+        run: |
+          set -e
+          "$BUILD_TOOLS/aapt2" link \
+            --manifest crates/horizon-android-game/AndroidManifest.xml \
+            -I "$ANDROID_HOME/platforms/android-35/android.jar" \
+            --min-sdk-version 24 --target-sdk-version 35 \
+            -o horizon-android-game-unsigned.apk
+          mkdir -p apk-lib/lib/arm64-v8a
+          cp target/aarch64-linux-android/release/libhorizon_android_game.so apk-lib/lib/arm64-v8a/
+          (cd apk-lib && zip -q -r "$GITHUB_WORKSPACE/horizon-android-game-unsigned.apk" lib)
+          "$BUILD_TOOLS/zipalign" -f 4 horizon-android-game-unsigned.apk horizon-android-game-aligned.apk
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks android/keystore/btn-release.p12 --ks-type PKCS12 \
+            --ks-pass pass:btn-rust-launcher --ks-key-alias btn --key-pass pass:btn-rust-launcher \
+            --out horizon-android-game.apk horizon-android-game-aligned.apk
+          "$BUILD_TOOLS/apksigner" verify --print-certs horizon-android-game.apk
+          sha256sum horizon-android-game.apk > SHA256SUMS.android-game
+      - uses: actions/upload-artifact@v4
+        with:
+          name: horizon-android-game-apk
+          path: |
+            horizon-android-game.apk
+            SHA256SUMS.android-game
