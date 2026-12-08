@@ -14,7 +14,7 @@ Run `horizon-client` (wgpu) on Android aarch64. The GPUI launcher is desktop-onl
 | Step | Description | Acceptance check |
 |------|-------------|------------------|
 | M0 ✅ | Cross-compile green | `cargo build -p horizon-client --target aarch64-linux-android --no-default-features` succeeds (2026-12-05, run 47479492723: `Finished dev profile … in 2m 32s`) |
-| M1 | `cdylib` + `android-activity` `NativeActivity`, wgpu surface on Vulkan/GLES, one frame on a device/emulator, APK signed by CI | Code and APK build done (`crates/horizon-android`, `android-game.yml`'s `apk` job); **not yet run on a device** — the acceptance check is still open |
+| M1 | `cdylib` + `android-activity` `NativeActivity`, wgpu surface on Vulkan/GLES, one frame on a device/emulator, APK signed by CI | Code and APK build green in CI (run 48003899766, artifact `horizon-android-apk`, 2.3 MB); **not yet run on a device** — the acceptance check is still open |
 | M2 | Resources (prepared 26.3 assets): bundle in the APK or download on first run, `--resources`/`HORIZON_*` | Game reaches the main menu with textures |
 | M3 | Touch + gamepad + on-screen keyboard (`osk.rs`), menus without a mouse | Can navigate menus, type in chat, play with touch/gamepad |
 | M4 | Saves, audio, performance | World saves persist, audio plays, 30 fps+ on mid-range device |
@@ -46,6 +46,10 @@ The cross-compile step is still `continue-on-error` and report-only; it can gate
 - `.github/workflows/android-game.yml`'s `apk` job builds the crate, links the manifest with
   `aapt2`, adds `lib/arm64-v8a/libhorizon_android.so`, `zipalign`s, signs with
   `android/keystore/btn-release.p12` and keeps `horizon-android.apk` + its SHA-256 as artifacts.
+
+CI status (2026-12-08): the `apk` job is green on commit 6b9d063 (run 48003899766) and uploads
+`horizon-android-apk` (2.3 MB, signed with `btn-release.p12`). Two compile fixes and one packaging
+fix (lib/arm64-v8a layout) got it there.
 
 Still open on M1: nobody has installed that APK on a device or emulator, so "launches, clears to a
 colour, no crash" is unproven. `adb install -r horizon-android.apk` and `adb logcat` would settle
