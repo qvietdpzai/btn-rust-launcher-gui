@@ -21020,15 +21020,15 @@ pub fn set_android_app(app: winit::platform::android::activity::AndroidApp) {
 
 /// Build the event loop the game runs on. Android needs the `AndroidApp` handed to
 /// `android_main`; every other target uses the plain constructor.
-pub fn make_event_loop() -> Result<EventLoop<()>, winit::event_loop::EventLoopError> {
+pub fn make_event_loop() -> Result<EventLoop<()>> {
     #[cfg(target_os = "android")]
     {
         use winit::platform::android::EventLoopBuilderExtAndroid;
         if let Some(app) = ANDROID_APP.lock().unwrap().take() {
-            return EventLoop::builder().with_android_app(app).build();
+            return Ok(EventLoop::builder().with_android_app(app).build()?);
         }
     }
-    EventLoop::new()
+    Ok(EventLoop::new()?)
 }
 
 pub fn run_with() -> Result<()> {
