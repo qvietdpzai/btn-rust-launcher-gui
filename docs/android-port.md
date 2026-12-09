@@ -16,6 +16,11 @@ Run `horizon-client` (wgpu) on Android aarch64. The GPUI launcher is desktop-onl
 | M0 ✅ | Cross-compile green | `cargo build -p horizon-client --target aarch64-linux-android --no-default-features` succeeds (2026-12-05, run 47479492723: `Finished dev profile … in 2m 32s`) |
 | M1 | `cdylib` + `android-activity` `NativeActivity`, wgpu surface on Vulkan/GLES, one frame on a device/emulator, APK signed by CI | Code and APK build green in CI (run 48003899766, artifact `horizon-android-apk`, 2.3 MB); **not yet run on a device** — the acceptance check is still open |
 | M2 | Resources (prepared 26.3 assets): bundle in the APK or download on first run, `--resources`/`HORIZON_*` | Game reaches the main menu with textures |
+
+M2 part 1 (host) is green in CI: `crates/horizon-android-game` builds `horizon-client` for
+`aarch64-linux-android` and signs an APK (run 48225364699, artifact `horizon-android-game-apk`,
+32.9 MB). Not run on a device yet. Resources (part 2) are open, so the app should show the game's
+"missing resources" screen rather than the main menu.
 | M3 | Touch + gamepad + on-screen keyboard (`osk.rs`), menus without a mouse | Can navigate menus, type in chat, play with touch/gamepad |
 | M4 | Saves, audio, performance | World saves persist, audio plays, 30 fps+ on mid-range device |
 
@@ -56,6 +61,25 @@ colour, no crash" is unproven. `adb install -r horizon-android.apk` and `adb log
 it; the host prints its adapter and any surface/adapter/device error on stderr, which Android
 DROPS unless it is turned into logcat lines, so `android_logger` is a TODO for the first device
 test.
+
+## M2: the game host, and what is still open
+
+`crates/horizon-android-game` is a second `cdylib`, the same NativeActivity glue as M1, but its
+`android_main` calls `horizon_client::entry::main_android(app)` instead of the test renderer:
+
+- `crates/horizon-client/src/game.rs` keeps the `AndroidApp` in a static `Mutex<Option<_>>`
+  (`set_android_app`) and `make_event_loop` takes it and builds the loop with
+  `with_android_app`; desktop targets take the plain `EventLoop::new()` path.
+- `entry::main_android` stores the app, then runs `entry::main()`, so the game starts with the
+  same arguments and logging as on desktop.
+- The workflow's `apk-game` job links `crates/horizon-android-game/AndroidManifest.xml`
+  (`android.app.lib_name = horizon_android_game`) and uploads `horizon-android-game.apk`.
+
+The game starts in its "no resources" screen until a prepared 26.3 resource folder is on the
+device. Bundling it in the APK or downloading it on first run (with `--resources` or the
+`HORIZON_*` variables) is the next part.
+
+Still open: nobody has installed `horizon-android-game.apk` on a device or emulator.
 
 ## Known blockers to prove at M0 (name the file)
 - `crates/horizon-client/src/game.rs` window creation (~line 17045, Wayland app id, desktop window attributes)
