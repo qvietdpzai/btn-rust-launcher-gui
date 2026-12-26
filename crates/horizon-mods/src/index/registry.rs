@@ -578,12 +578,11 @@ pub fn release_version(entry: &Entry, r: &Release, path: &Path) -> Result<Versio
             r.tag, r.asset
         ));
     }
-    let want = entry.kind.extension();
-    if want.is_some_and(|e| !r.asset.ends_with(&format!(".{e}"))) {
+    if !entry.kind.matches_file(r.asset) {
         return Err(format!(
             "{:?} is not a .{} file",
             r.asset,
-            want.unwrap_or("")
+            entry.kind.extension().unwrap_or("")
         ));
     }
     let facts = inspect(&entry.kind, path)?;

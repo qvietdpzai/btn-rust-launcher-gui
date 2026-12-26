@@ -150,6 +150,15 @@ fn refuses_broken_indexes() {
     assert!(e.contains("plain file name"), "{e}");
     let e = broken(&|i| i.projects[0].versions[0].file.name = "coords_hud.zip".into());
     assert!(e.contains("plain file name"), "{e}");
+    // A native mod is published as `.hnmod` or as a `.hmod` with code in it (#5865).
+    let mut native = sample();
+    native.projects[0].kind = Kind::NativeMod;
+    for name in ["coords_hud-0.1.0.hmod", "coords_hud-0.1.0.hnmod"] {
+        native.projects[0].versions[0].file.name = name.into();
+        assert!(native.check().is_ok(), "{name}");
+    }
+    native.projects[0].versions[0].file.name = "coords_hud-0.1.0.zip".into();
+    assert!(native.check().unwrap_err().contains("plain file name"));
     let e = broken(&|i| i.projects[0].versions[0].file.signature = None);
     assert!(e.contains("unsigned"), "{e}");
     let e = broken(&|i| i.projects[0].key = Some("not a key".into()));

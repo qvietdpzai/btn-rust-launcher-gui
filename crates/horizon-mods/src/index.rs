@@ -44,7 +44,7 @@ pub enum Kind {
     /// A `.hmod` of content only.
     Mod,
     /// A source-only native mixin bundle, compiled into an isolated game build. Published as an
-    /// `.hnmod` until launchers and the game read native `.hmod`s (#5865, docs/api/mod-files.md).
+    /// `.hmod` (content and code in one file) or an `.hnmod` (#5865, docs/api/mod-files.md).
     NativeMod,
     /// A `.hpack`: registry mods played together as a profile.
     Modpack,
@@ -75,10 +75,21 @@ impl Kind {
         }
     }
 
+    /// Whether `name` is a plain file name of this kind's files: its extension (for a native
+    /// mod, `.hnmod` or the `.hmod` with code in it, #5865).
+    pub fn matches_file(&self, name: &str) -> bool {
+        let ok = |e: &str| name.ends_with(&format!(".{e}"));
+        match self {
+            Kind::NativeMod => ok("hnmod") || ok("hmod"),
+            _ => self.extension().is_none_or(ok),
+        }
+    }
+
     /// The extension of its files; None for a kind this build doesn't know.
     pub fn extension(&self) -> Option<&'static str> {
         match self {
             Kind::Mod => Some("hmod"),
+            // Also `.hmod` with code in it (see `matches_file`).
             Kind::NativeMod => Some("hnmod"),
             Kind::Modpack => Some("hpack"),
             Kind::ResourcePack => Some("zip"),
@@ -324,11 +335,7 @@ impl Index {
                     return Err(at("empty or repeated version".into()));
                 }
                 let f = &v.file;
-                let extension_ok = p
-                    .kind
-                    .extension()
-                    .is_none_or(|e| f.name.ends_with(&format!(".{e}")));
-                if !plain_name(&f.name) || !extension_ok {
+                if !plain_name(&f.name) || !p.kind.matches_file(&f.name) {
                     return Err(at(format!(
                         "{:?} is not a plain file name for a {}",
                         f.name,
