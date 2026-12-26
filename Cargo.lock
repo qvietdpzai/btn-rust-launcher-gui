@@ -1384,6 +1384,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "horizon-android-game"
+version = "0.1.0"
+dependencies = [
+ "horizon-client",
+ "winit",
+]
+
+[[package]]
 name = "horizon-anticheat"
 version = "0.1.0"
 dependencies = [
