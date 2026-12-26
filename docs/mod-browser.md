@@ -83,20 +83,24 @@ start); the hedge places and its recipe crafts 4.
 
 The launcher's **Mods** page has the five kinds as tabs: **Mods**, **Modpacks**, **Resource packs**, **Shader packs**
 and **Data packs**, each with a search field (Enter searches). Mods, Modpacks, Resource packs and Data packs pick their
-source: Horizon's registry or Modrinth, with **CurseForge (coming soon)** beside them, disabled. Mods start on
-Horizon's registry; **Shader packs** search it only (Horizon's own packs); data packs install into the world picked
-under the search. On Horizon's registry, **Filters** lists the kind's categories (`horizon_mods::index::page::categories`,
+source: Horizon's registry or Modrinth, with **CurseForge (coming soon)** beside them, disabled. For a Rust (Horizon)
+profile, every kind starts on Horizon's registry (Modrinth's switch stays for what it also lists); **Shader packs**
+search the registry only (Horizon's own packs); data packs install into the world picked under the search. On Horizon's registry, **Filters** lists the kind's categories (`horizon_mods::index::page::categories`,
 named and ordered as on playhorizon.dev) and the tags its projects carry (the 30 most used, `#tag`): a result has
 every category and tag picked, and the search words, which also match a project's tags, narrow them further. While
 the panel is closed, what is picked stays in view as chips under **Filters**, each with a cross that removes it, and
-**Clear filters**. A project's page shows its categories. A Java instance's tabs always search Modrinth for its version and
-loader, with the version and loader filters. A Horizon instance searching Modrinth's Java mods sees them all, each
+**Clear filters**. A project's page shows its categories. A Java instance's tabs search Modrinth for its version and
+loader, with the version and loader filters. A Rust (Horizon) profile searching Modrinth's Java mods sees them all, each
 marked **Works**, **Partly** or **Doesn't run in Horizon** once its jar is checked; **Show everything** adds what was
 made for other Minecraft versions. Each result is an index row: its summary, author,
 downloads, source and licence, how well it runs (and why), **Page** (the project's page on its source) and
 **Install** (**Import** for a modpack). A registry result says **from Horizon** only when Horizon made it (author
 Horizon, source under github.com/horizon-rust: the site's "Official"); a contributor's reads **by <author>** alone. The Modpacks tab lists the imported packs first, with their coverage
-report, **Port** and **Play** ([modpacks.md](modpacks.md)). Installed packs are listed above the results with their version, source,
+report, **Port** and **Play** ([modpacks.md](modpacks.md)); its target selector chooses **Rust (Horizon)** or
+**Java Edition** for importing and for the tab's search. A pack's **Get mods from Horizon** (and **Horizon mods** on a
+pack from the registry) selects that pack's profile and opens Horizon's registry on the Mods page for it, so its mods,
+resource packs, shader packs and data packs install into the profile's own home. A profile with browser-installed
+files can play even when it has no carried-over mods. Installed packs are listed above the results with their version, source,
 file and the checksum they were checked against, with **Update to …** when a newer version runs and **Remove**
 (asked twice). **Update all (N)** above the list updates every pack a newer version was found for, of every kind,
 one after the other; one that fails is named and doesn't stop the others.
@@ -171,8 +175,10 @@ same name the player put there is never overwritten.
 - **Remove** deletes the file and its entry. Packs installed as dependencies stay.
 - **A modpack** is downloaded (checked the same way) into `ports/downloads/`, imported, and ported straight away
   for the selected version when it is prepared (`modpacks::import_and_port`): the jars of the mods Horizon can carry
-  over come from the pack's links or Modrinth, and the message says how many of its files play. **Play** on the
-  Modpacks tab starts it with every ported mod on together. A ported mod that owns a namespace an earlier one owns
+  over come from the pack's links or Modrinth, and the message says how many of its files play. With the Modpacks
+  tab's target on **Java Edition**, a Modrinth modpack becomes a Minecraft: Java Edition instance instead
+  (`instances_mrpack::import`), with its Minecraft version, loader, mods and overrides; Horizon's `.hpack` modpacks are
+  for **Rust (Horizon)** only. **Play** on the Modpacks tab starts it with every ported mod on together. A ported mod that owns a namespace an earlier one owns
   (the game would refuse it) is left off before the game starts and listed under the pack ("Left off: ..."); the
   coverage list says why each mod that didn't port didn't. A port that fails leaves the pack imported, with **Port**
   to try again. Measured on three packs in [modpacks.md](modpacks.md#three-packs-through-the-mod-browser-measured).

@@ -8,6 +8,7 @@
 //! often All Rights Reserved, so the ports stay on the player's machine.
 use crate::backend;
 use crate::browser::horizon::pack as horizon_pack;
+use crate::browser::installed;
 use horizon_port_pack::{
     fetch::{Fetched, How},
     import::Pack,
@@ -38,6 +39,66 @@ pub fn slug(name: &str) -> String {
     }
 }
 
+/// What a modpack is imported for: Horizon (Rust), as a ported profile, or Minecraft: Java
+/// Edition, as a Java instance.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Target {
+    #[default]
+    Horizon,
+    Java,
+}
+
+/// A free name for an imported Java instance: `base`, then `base (2)`, `base (3)`…
+fn free_instance_name(base: &str) -> String {
+    let all = crate::instances::list();
+    let taken = |name: &str| all.iter().any(|i| i.name.eq_ignore_ascii_case(name));
+    (1..20)
+        .map(|n| match n {
+            1 => base.to_string(),
+            n => format!("{base} ({n})"),
+        })
+        .find(|name| !taken(name))
+        .unwrap_or_else(|| base.to_string())
+}
+
+/// Imports the modpack at `path` for Minecraft: Java Edition: a Modrinth `.mrpack`, or an
+/// instance folder from Prism Launcher, MultiMC, CurseForge, Modrinth App or ATLauncher,
+/// becomes a Java instance of its own (its Minecraft version, loader, files and overrides).
+pub fn import_java(
+    path: &Path,
+    progress: &dyn Fn(&str, f32),
+) -> Result<crate::instances::Instance, String> {
+    if path.is_dir() {
+        let found = crate::other_launchers::in_folder(path, None);
+        let Some(found) = found.first() else {
+            return Err(format!(
+                "No Minecraft: Java Edition instance was found in {}. Choose a Prism Launcher, \
+                 MultiMC, CurseForge, Modrinth App or ATLauncher instance folder.",
+                path.display()
+            ));
+        };
+        let name = free_instance_name(&found.name);
+        return crate::other_launchers::import(found, &name, None);
+    }
+    let ext = path
+        .extension()
+        .map(|e| e.to_string_lossy().to_ascii_lowercase())
+        .unwrap_or_default();
+    match ext.as_str() {
+        "mrpack" => crate::instances_mrpack::import(path, progress),
+        "zip" => Err(format!(
+            "{} is a CurseForge zip: choose its CurseForge app instance folder for Java Edition, \
+             or choose Rust (Horizon) to import the zip itself.",
+            path.display()
+        )),
+        _ => Err(format!(
+            "{} is not a Minecraft: Java Edition modpack. Choose a Modrinth .mrpack or an \
+             instance folder from Prism Launcher, MultiMC, CurseForge, Modrinth App or ATLauncher.",
+            path.display()
+        )),
+    }
+}
+
 /// An imported pack, as its work folder has it.
 pub struct Imported {
     pub slug: String,
@@ -60,7 +121,7 @@ pub struct Imported {
 
 impl Imported {
     pub fn can_play(&self) -> bool {
-        !self.mods.is_empty() || self.resourcepacks > 0
+        !self.mods.is_empty() || self.resourcepacks > 0 || profile_has_installed(&self.work)
     }
     pub fn can_port(&self) -> bool {
         self.portable > 0 || self.indexed_resources > 0
@@ -384,6 +445,16 @@ pub fn profile_home(work: &Path) -> PathBuf {
     work.join("home")
 }
 
+/// Whether the pack's profile has files the mod browser installed in it: Horizon mods, Java
+/// mods, resource packs, shader packs, data packs or native mods, so the profile can play
+/// without carried-over mods.
+pub fn profile_has_installed(work: &Path) -> bool {
+    let home = profile_home(work);
+    !installed::Installed::load(&home).entries.is_empty()
+        || fs::read_dir(home.join(crate::browser::java::MODS_DIR))
+            .is_ok_and(|mut dir| dir.next().is_some())
+}
+
 /// Turns the game's command into this pack's profile: its own home (the player's options.txt
 /// copied in the first time, so keys and video settings carry over) and its carried-over mods.
 /// A modpack from Horizon's registry (`horizon-packs/<id>/`) plays its own profile the same way.
@@ -393,8 +464,13 @@ pub fn apply_profile(cmd: &mut Command, work: &Path) -> Result<(), String> {
     }
     // Only mods that load together: the game would refuse the later of two sharing a namespace.
     let (mods, _) = pipeline::loadable(&carried(work));
-    if mods.is_empty() && resourcepacks::available(work).is_empty() {
-        return Err("No content mods or resource packs are available: port the pack first.".into());
+    if mods.is_empty() && resourcepacks::available(work).is_empty() && !profile_has_installed(work)
+    {
+        return Err(
+            "No content mods, resource packs or Horizon mods are available: port the pack \
+                    first, or add some from Horizon."
+                .into(),
+        );
     }
     prepare_resourcepacks(work);
     let home = profile_home(work);
@@ -430,6 +506,45 @@ mod tests {
         assert_eq!(slug("All the Mods 10"), "all-the-mods-10");
         assert_eq!(slug("Create: Above & Beyond!"), "create-above-beyond");
         assert_eq!(slug("  "), "pack");
+    }
+
+    #[test]
+    fn horizon_mods_installed_in_a_profile_make_it_playable() {
+        let root = std::env::temp_dir().join(format!(
+            "btn-rust-launcher-profile-mods-{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&root);
+        let work = root.join("ports/small");
+        let mods = profile_home(&work).join(crate::browser::java::MODS_DIR);
+        fs::create_dir_all(&mods).unwrap();
+        pipeline::write_json(&work.join("pack.json"), &Pack::default()).unwrap();
+        fs::write(mods.join("coords_hud.hmod"), b"mod").unwrap();
+        assert!(profile_has_installed(&work));
+        let mut cmd = Command::new("true");
+        apply_profile(&mut cmd, &work).unwrap();
+        assert_eq!(cmd.get_current_dir(), Some(profile_home(&work).as_path()));
+        assert!(load(&work).unwrap().can_play());
+        fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn java_import_explains_what_it_takes() {
+        let root = std::env::temp_dir().join(format!(
+            "btn-rust-launcher-java-import-{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(&root).unwrap();
+        let zip = root.join("Pack.zip");
+        fs::write(&zip, b"zip").unwrap();
+        let err = import_java(&zip, &|_, _| {}).unwrap_err();
+        assert!(err.contains("CurseForge"), "{err}");
+        let empty = root.join("empty");
+        fs::create_dir_all(&empty).unwrap();
+        let err = import_java(&empty, &|_, _| {}).unwrap_err();
+        assert!(err.contains("No Minecraft: Java Edition instance"), "{err}");
+        fs::remove_dir_all(&root).unwrap();
     }
 
     #[test]

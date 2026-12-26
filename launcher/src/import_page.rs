@@ -20,6 +20,11 @@ impl Importing {
     pub(super) fn location_busy(&self) -> bool {
         self.busy > 0
     }
+
+    /// Puts what the last import said in the corner note.
+    pub(super) fn said(&mut self, said: Result<String, String>) {
+        self.note = Some(said);
+    }
 }
 
 impl Launcher {
@@ -49,11 +54,19 @@ impl Launcher {
                 }
                 Ok(Dropped::Modpack) => {
                     self.show_modpack(None);
-                    self.pack_job(move |log| btn_rust_launcher::modpacks::import(&file, log));
-                    self.importing.note = Some(Ok(trf(
-                        "{name} is a Java modpack: importing it on the Modpacks page.",
-                        &[("name", &name)],
-                    )));
+                    if self.pack_target == btn_rust_launcher::modpacks::Target::Java {
+                        self.java_pack_job(file);
+                        self.importing.note = Some(Ok(trf(
+                            "{name} is a Java modpack: importing it for Minecraft: Java Edition.",
+                            &[("name", &name)],
+                        )));
+                    } else {
+                        self.pack_job(move |log| btn_rust_launcher::modpacks::import(&file, log));
+                        self.importing.note = Some(Ok(trf(
+                            "{name} is a Java modpack: importing it on the Modpacks page.",
+                            &[("name", &name)],
+                        )));
+                    }
                 }
                 Ok(Dropped::Pack(_)) => {
                     let Some(i) = self.selected_instance().cloned() else {

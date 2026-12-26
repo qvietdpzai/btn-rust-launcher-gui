@@ -58,18 +58,23 @@ The opening, then Play ([clip](docs/opening.webm)):
   starts the game. With no install on the computer the Play page offers the download alone and the
   Minecraft folder row says none is needed. Without an owner,
   the Play page asks to sign in first. `btn-rust-launcher prepare --download`.
-- **Mods**: tabs for Mods, Modpacks, Resource packs, Shader packs and Data packs. Mods, Modpacks,
-  Resource packs and Data packs (into the world picked there) search Horizon's own registry, with
-  its categories as filters, or Modrinth (CurseForge support is coming soon); Shader packs search
-  the registry. A Java
-  instance's files come from Modrinth for its version and loader; on a Horizon instance, Modrinth's
-  Java mods are listed too, each marked Works, Partly or Doesn't run in Horizon. Install puts a file in
-  the game folder only after its SHA-512 matches, and a
-  modpack goes to the Modpacks page; installed packs show their source and checksum, with Update,
-  **Update all** and Remove ([docs/mod-browser.md](../docs/mod-browser.md)).
-- **Modpacks**: import a Java modpack (a Modrinth `.mrpack`, a CurseForge zip, or a Prism,
-  MultiMC or CurseForge instance folder) and see its coverage report: per mod, ported, partial,
-  not yet or not needed, with the reason ([docs/modpacks.md](../docs/modpacks.md)). **Port**
+- **Mods**: tabs for Mods, Modpacks, Resource packs, Shader packs and Data packs. On a Rust
+  (Horizon) profile, every kind searches Horizon's own registry, with its categories as filters
+  (Modrinth is the other switch where it lists the same kind; Shader packs search the registry
+  only). A Java instance's files come from Modrinth for its version and loader; on a Horizon
+  profile, Modrinth's Java mods are listed too, each marked Works, Partly or Doesn't run in
+  Horizon. Install puts a file in the game folder only after its SHA-512 matches, and a modpack
+  goes to the Modpacks page; installed packs show their source and checksum, with Update, **Update
+  all** and Remove ([docs/mod-browser.md](../docs/mod-browser.md)).
+- **Modpacks**: choose the import target **Rust (Horizon)** or **Java Edition**, then import a
+  Modrinth `.mrpack`, a CurseForge zip or an instance folder. For Rust (Horizon), the pack gets a
+  coverage report (per mod, ported, partial, not yet or not needed, with the reason) and **Port**
+  gets the jars of what this computer can port from it ([docs/modpacks.md](../docs/modpacks.md)).
+  For Java Edition, a `.mrpack` or a Prism Launcher, MultiMC, CurseForge, Modrinth App or
+  ATLauncher instance folder becomes a Minecraft: Java Edition instance with its own version and
+  loader. **Get mods from Horizon** on an imported pack (and **Horizon mods** on a pack from the
+  registry) opens Horizon's registry on the Mods page for that profile, so its mods, resource
+  packs, shader packs and data packs play with it. **Port**
   gets the jars of what this computer can port today (content mods with data and assets only)
   the player's own way: copied from a folder they have, or downloaded from the pack's own links
   or the same file on Modrinth's CDN, hash checked; files only CurseForge has come from your
@@ -133,8 +138,8 @@ The opening, then Play ([clip](docs/opening.webm)):
   (`btn_rust_launcher::import`). A shared instance (a `.mrpack` that needs no mod loader, such as
   Export writes, or a game folder `.zip`) becomes a new instance, opened on Home. Its `.mrpack`
   downloads come from Modrinth with their SHA-512 checked, and only what an instance keeps is
-  taken, inside its folder. A Java modpack goes to the Modpacks import, and a resource or shader
-  pack into the selected instance. A data pack is pointed at the world rows, and the Packs section
+  taken, inside its folder. A Java modpack goes to the Modpacks import for its current target
+  (Rust (Horizon) or Java Edition), and a resource or shader pack into the selected instance. A data pack is pointed at the world rows, and the Packs section
   and the world rows keep taking their own drops. A note in the corner says what happened.
   `btn-rust-launcher instance import <file>`.
 - **Maximum memory** (Java instances): set the Java heap limit (`-Xmx`) with the slider or
@@ -420,7 +425,7 @@ and don't set `%ERRORLEVEL%` / `$LASTEXITCODE`. Scripts that need the exit code 
     btn-rust-launcher multiplayer [list] [--instance <name>]   the servers in an instance's Multiplayer list
     btn-rust-launcher multiplayer add <address> [--name <name>] | remove <server>
     btn-rust-launcher modpack [list]                 the imported packs and their coverage
-    btn-rust-launcher modpack import <pack>          a .mrpack, CurseForge zip or instance folder
+    btn-rust-launcher modpack import <pack> [--java] a .mrpack, CurseForge zip or instance folder for Rust (Horizon), or for Java Edition with --java
     btn-rust-launcher modpack port <pack> [--from <dir>] [--version <tag>]   get the jars and carry them over
     btn-rust-launcher modpack play <pack> [--version <tag>]                 play it as its own profile
     btn-rust-launcher modpack remove <pack>

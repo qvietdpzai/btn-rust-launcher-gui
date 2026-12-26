@@ -1253,5 +1253,12 @@
   "Found by itself in your launcher's folder. Or pick the {version}.jar file.": "Found by itself in your launcher's folder. Or pick the {version}.jar file.",
   "Choose jar…": "Choose jar…",
   "A 64×64 (or 64×32) skin PNG and a 64×32 cape PNG, kept by the launcher and given to the game when this name plays. You see them on yourself in single player and on servers that send no skin of their own; other players see them only where the server shows skins for names (SkinsRestorer: /skin).": "A 64×64 (or 64×32) skin PNG and a 64×32 cape PNG, kept by the launcher and given to the game when this name plays. You see them on yourself in single player and on servers that send no skin of their own; other players see them only where the server shows skins for names (SkinsRestorer: /skin).",
-  "Offline launcher {version}": "Offline launcher {version}"
+  "Offline launcher {version}": "Offline launcher {version}",
+  "Get mods from Horizon": "Lấy mod từ Horizon",
+  "Get mods from Horizon opens Horizon's registry on the Mods page for this profile, so its mods, resource packs, shader packs and data packs play with this pack.": "Get mods from Horizon mở registry của Horizon ở trang Mods cho profile này, để mod, gói tài nguyên, gói shader và gói dữ liệu của nó chơi cùng pack này.",
+  "Horizon modpacks are made for Rust (Horizon): choose Rust (Horizon) on the Modpacks tab, or choose a Modrinth modpack for Java Edition.": "Modpack Horizon được làm cho Rust (Horizon): chọn Rust (Horizon) ở tab Modpacks, hoặc chọn modpack Modrinth cho Java Edition.",
+  "Imported {pack} as the Minecraft: Java Edition instance {instance}.": "Đã nhập {pack} thành instance Minecraft: Java Edition {instance}.",
+  "Made the Minecraft: Java Edition instance {name}.": "Đã tạo instance Minecraft: Java Edition {name}.",
+  "Rust (Horizon)": "Rust (Horizon)",
+  "{name} is a Java modpack: importing it for Minecraft: Java Edition.": "{name} là modpack Java: đang nhập cho Minecraft: Java Edition."
 }

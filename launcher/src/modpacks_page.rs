@@ -2,6 +2,7 @@
 //! port what this computer can and play it as its own profile (`btn_rust_launcher::modpacks`).
 use super::*;
 use btn_rust_launcher::browser::horizon::pack as horizon_pack;
+use btn_rust_launcher::browser::{Kind as PackKind, SourceId};
 use btn_rust_launcher::modpacks::{self, Imported};
 use horizon_port_pack::report::Status;
 use std::path::PathBuf;
@@ -13,6 +14,12 @@ pub(super) const FILTERS: [(Option<Status>, &str); 5] = [
     (Some(Status::Partial), "Partial"),
     (Some(Status::NotYet), "Not yet"),
     (Some(Status::NotNeeded), "Not needed"),
+];
+
+/// What a new modpack is imported for: Horizon (Rust) or Minecraft: Java Edition.
+pub(super) const TARGETS: [(modpacks::Target, &str); 2] = [
+    (modpacks::Target::Horizon, "Rust (Horizon)"),
+    (modpacks::Target::Java, "Java Edition"),
 ];
 
 /// Lines of the pipeline's log the page shows while it works.
@@ -72,13 +79,59 @@ impl Launcher {
             if let Ok(Ok(Some(mut paths))) = paths.await {
                 if let Some(path) = paths.pop() {
                     let _ = this.update(cx, |this, cx| {
-                        this.pack_job(move |log| modpacks::import(&path, log));
+                        if this.pack_target == modpacks::Target::Java {
+                            this.java_pack_job(path);
+                        } else {
+                            this.pack_job(move |log| modpacks::import(&path, log));
+                        }
                         cx.notify();
                     });
                 }
             }
         })
         .detach();
+    }
+
+    /// Imports a modpack for Minecraft: Java Edition on a thread: its lines arrive as
+    /// `Msg::PackLine`, its new instance as `Msg::PackJava`.
+    pub(super) fn java_pack_job(&mut self, path: PathBuf) {
+        if self.pack_busy {
+            return;
+        }
+        self.pack_busy = true;
+        self.pack_log.clear();
+        self.pack_error = None;
+        let tx = self.tx.clone();
+        std::thread::spawn(move || {
+            let lines = tx.clone();
+            let progress = move |line: &str, _: f32| {
+                let _ = lines.send(Msg::PackLine(line.to_string()));
+            };
+            let result = modpacks::import_java(&path, &progress);
+            let _ = tx.send(Msg::PackJava(result));
+        });
+    }
+
+    /// A finished Java import: the new instance opened on Play, or its error on the page.
+    pub(super) fn java_pack_done(
+        &mut self,
+        result: Result<btn_rust_launcher::instances::Instance, String>,
+    ) {
+        self.pack_busy = false;
+        match result {
+            Ok(instance) => {
+                self.reload_instances();
+                self.select_instance(&instance);
+                self.go(Page::Play);
+                let said = trf(
+                    "Made the Minecraft: Java Edition instance {name}.",
+                    &[("name", &instance.name)],
+                );
+                crate::glass_toast::say(said.clone());
+                self.importing.said(Ok(said));
+            }
+            Err(e) => self.pack_error = Some(e),
+        }
     }
 
     /// Ports the open pack; `from` is a folder of the player's jars, chosen when `ask`.
@@ -162,18 +215,43 @@ impl Launcher {
                 }))
             }
         };
+        let target_choice = segments("pack-target", &TARGETS, self.pack_target, &t, {
+            let this = cx.entity().downgrade();
+            move |value, _, cx| {
+                let _ = this.update(cx, |this, cx| {
+                    this.pick_pack_target(value);
+                    cx.notify();
+                });
+            }
+        });
+        let caption: &'static str = match self.pack_target {
+            modpacks::Target::Horizon => {
+                ".mrpack (Modrinth), .zip (CurseForge), or a Prism, MultiMC or CurseForge \
+                 instance. Horizon ports what it can on this computer, from your own downloads, \
+                 and plays the pack as its own profile. Nothing is uploaded or shared."
+            }
+            modpacks::Target::Java => {
+                ".mrpack (Modrinth) or an instance folder from Prism Launcher, MultiMC, \
+                 CurseForge, Modrinth App or ATLauncher, imported as a Minecraft: Java Edition \
+                 instance with its own Minecraft version and loader. A CurseForge zip can't be \
+                 imported for Java Edition: choose its CurseForge app instance folder, or choose \
+                 Rust (Horizon)."
+            }
+        };
         let actions = div()
             .flex()
             .flex_wrap()
             .items_center()
             .gap(px(8.))
+            .child(target_choice)
             .child(pick("import-file", "Import a pack file…", false))
             .child(pick("import-folder", "Import an instance folder…", true))
-            .child(text(theme::CAPTION).w_full().text_color(t.muted).child(tr(
-                ".mrpack (Modrinth), .zip (CurseForge), or a Prism, MultiMC or CurseForge instance. \
-                 Horizon ports what it can on this computer, from your own downloads, and plays \
-                 the pack as its own profile. Nothing is uploaded or shared.",
-            )));
+            .child(
+                text(theme::CAPTION)
+                    .w_full()
+                    .text_color(t.muted)
+                    .child(tr(caption)),
+            );
         let mut page = div()
             .flex()
             .flex_col()
@@ -229,12 +307,34 @@ impl Launcher {
         }
     }
 
+    /// Chooses what the Modpacks tab imports for: Horizon (Rust) or Minecraft: Java Edition.
+    /// The tab's browser follows: Horizon's registry for Rust, Modrinth for Java.
+    fn pick_pack_target(&mut self, target: modpacks::Target) {
+        if self.pack_target == target {
+            return;
+        }
+        self.pack_target = target;
+        if self.mods.kind == PackKind::Modpack {
+            let source = match target {
+                modpacks::Target::Horizon => SourceId::Horizon,
+                modpacks::Target::Java => SourceId::Modrinth,
+            };
+            if self.mods.source != source {
+                self.mods.source = source;
+                self.mods.browse.filters = Default::default();
+                self.mods.browse.open = None;
+                self.mods.picked = None;
+                self.mods_search(0);
+            }
+        }
+    }
+
     /// The modpacks installed from Horizon's registry: each plays its own profile.
     fn registry_pack_rows(&self, cx: &mut Context<Self>) -> Div {
         let t = self.theme;
         let mut list = div().flex().flex_col();
         for (i, p) in self.registry_packs.iter().enumerate() {
-            let (play, remove) = (p.work.clone(), p.work.clone());
+            let (play, remove, horizon_mods) = (p.work.clone(), p.work.clone(), p.work.clone());
             let id = p.id.clone();
             let key = format!("horizon:{id}");
             let confirming = self.confirm_remove.as_deref() == Some(key.as_str());
@@ -248,6 +348,20 @@ impl Launcher {
                             cx.notify();
                         }),
                     ),
+                )
+                .child(
+                    button(
+                        format!("mods-pack-{id}"),
+                        "Horizon mods",
+                        Kind::Secondary,
+                        &t,
+                    )
+                    .on_click(cx.listener(
+                        move |this, _: &ClickEvent, _, cx| {
+                            this.show_pack_mods(&horizon_mods);
+                            cx.notify();
+                        },
+                    )),
                 )
                 .child(
                     button(
@@ -367,6 +481,17 @@ impl Launcher {
                 cx.notify();
             }));
         }
+        let horizon_work = p.work.clone();
+        let horizon = button(
+            "pack-horizon-mods",
+            "Get mods from Horizon",
+            Kind::Secondary,
+            &t,
+        )
+        .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+            this.show_pack_mods(&horizon_work);
+            cx.notify();
+        }));
         let port_label = if p.indexed_resources == 0 {
             trf("Port {count} mods", &[("count", &p.portable.to_string())])
         } else if p.portable == 0 {
@@ -430,7 +555,12 @@ impl Launcher {
             }
             cx.notify();
         }));
-        buttons = buttons.child(play).child(port).child(from).child(remove);
+        buttons = buttons
+            .child(play)
+            .child(horizon)
+            .child(port)
+            .child(from)
+            .child(remove);
         let mut notes = vec![trf(
             "Port gets the jars of the {count} mods this computer can port today (content with data \
              and assets only) from the pack's own links, Modrinth, or your folder, and carries \
@@ -440,6 +570,14 @@ impl Launcher {
                 ("folder", &short(&p.work)),
             ],
         )];
+        notes.push(
+            tr(
+                "Get mods from Horizon opens Horizon's registry on the Mods page for this \
+                profile, so its mods, resource packs, shader packs and data packs play with \
+                this pack.",
+            )
+            .to_string(),
+        );
         notes.push(format!(
             "{} resource packs available. Enable them in the game's Resource Packs screen.",
             p.resourcepacks

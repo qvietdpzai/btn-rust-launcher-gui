@@ -197,8 +197,16 @@ enum DataCmd {
 enum ModpackCmd {
     /// The imported packs and their coverage (the default)
     List,
-    /// Import a .mrpack, a CurseForge zip or an instance folder, and write its coverage report
-    Import { path: PathBuf },
+    /// Import a .mrpack, a CurseForge zip or an instance folder for Horizon (Rust), and write
+    /// its coverage report; with --java, import a .mrpack or instance folder for Minecraft: Java
+    /// Edition
+    Import {
+        path: PathBuf,
+        /// Import as a Minecraft: Java Edition instance (.mrpack or Prism, MultiMC, CurseForge,
+        /// Modrinth App or ATLauncher instance folder) instead of a Horizon (Rust) pack
+        #[arg(long)]
+        java: bool,
+    },
     /// Get the jars of what this computer can port and carry them over
     Port {
         /// The pack's folder name, as list shows it
@@ -3692,7 +3700,27 @@ fn modpack(action: ModpackCmd, as_json: bool) -> Result<(), String> {
                 }
             }
         }
-        ModpackCmd::Import { path } => show(&modpacks::import(&path, log)?),
+        ModpackCmd::Import { path, java } => {
+            if java {
+                let i = modpacks::import_java(&path, &|line, _| eprintln!("{line}"))?;
+                if as_json {
+                    json(serde_json::json!({
+                        "id": i.id, "name": i.name, "kind": format!("{:?}", i.kind).to_lowercase(),
+                        "home": i.home, "icon": i.icon, "group": i.group, "selected": false,
+                        "version": i.version, "java": i.java, "played_secs": i.played.as_secs(),
+                    }));
+                } else {
+                    println!(
+                        "Made the Java instance {} in {}: btn-rust-launcher play --instance \"{}\"",
+                        i.name,
+                        i.home.display(),
+                        i.name
+                    );
+                }
+            } else {
+                show(&modpacks::import(&path, log)?);
+            }
+        }
         ModpackCmd::Port {
             pack,
             from,

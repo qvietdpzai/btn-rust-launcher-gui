@@ -795,11 +795,12 @@ MCP: `modpack_list`.
 
 ## `btn-rust-launcher modpack import`
 
-Import a .mrpack, a CurseForge zip or an instance folder, and write its coverage report.
+Import a .mrpack, a CurseForge zip or an instance folder for Horizon (Rust), and write its coverage report; with --java, import a .mrpack or instance folder for Minecraft: Java Edition.
 
     btn-rust-launcher modpack import <PATH>
 
 - `PATH`
+- `--java`: Import as a Minecraft: Java Edition instance (.mrpack or Prism, MultiMC, CurseForge, Modrinth App or ATLauncher instance folder) instead of a Horizon (Rust) pack
 
 MCP: `modpack_import`.
 

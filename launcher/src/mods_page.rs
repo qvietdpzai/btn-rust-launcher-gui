@@ -173,7 +173,7 @@ impl Mods {
         };
         Self {
             kind,
-            source: source_for(kind),
+            source: source_for(kind, false),
             text: LineEdit::new(String::new(), 100, 40),
             focus: cx.focus_handle().tab_index(0).tab_stop(true),
             focused: false,
@@ -317,7 +317,7 @@ impl Launcher {
         }
         if self.mods.kind != PackKind::Modpack {
             self.mods.kind = PackKind::Modpack;
-            self.mods.source = source_for(PackKind::Modpack);
+            self.mods.source = source_for(PackKind::Modpack, self.mods.java.is_some());
             self.mods.browse.filters = Default::default();
             self.mods.browse.open = None;
             if self.mods.loaded {
@@ -326,12 +326,37 @@ impl Launcher {
         }
     }
 
+    /// Opens Horizon's registry on the Mods page for a modpack profile (its work folder), so
+    /// every kind the profile can load comes from Horizon: mods, resource packs, shader packs
+    /// and data packs.
+    pub(super) fn show_pack_mods(&mut self, work: &std::path::Path) {
+        let Some(instance) = self
+            .instances
+            .list
+            .iter()
+            .find(|i| i.work.as_path() == work)
+            .cloned()
+        else {
+            return;
+        };
+        self.select_instance(&instance);
+        self.mods.kind = PackKind::Mod;
+        self.mods.source = SourceId::Horizon;
+        self.mods.everything = false;
+        self.mods.browse.filters = Default::default();
+        self.mods.browse.open = None;
+        self.mods.picked = None;
+        self.mods.asked = false;
+        self.go(Page::Mods);
+    }
+
     /// Called with the launcher's other work: what the background sent.
     pub(super) fn mods_tick(&mut self) -> bool {
         let mut changed = false;
         let mut to_check = Vec::new();
         let mut loaded = Vec::new();
         let mut done = false;
+        let mut reload_instances = false;
         while let Ok(event) = self.mods.rx.try_recv() {
             changed = true;
             let m = &mut self.mods;
@@ -382,8 +407,9 @@ impl Launcher {
                     m.installed = installed::Installed::load(&m.home()).entries;
                     m.installed_list.reset();
                     if modpack {
-                        // The Modpacks page reads its list again.
+                        // The Modpacks page reads its list again, and so do the instances.
                         self.packs_loaded = None;
+                        reload_instances = true;
                     }
                 }
                 Event::Updates(found) => m.updates = found,
@@ -441,6 +467,9 @@ impl Launcher {
         if done {
             // A data pack put into a world shows in its list on Home.
             self.world_packs.reread();
+        }
+        if reload_instances {
+            self.reload_instances();
         }
         for l in loaded {
             self.mods_loaded(l);
@@ -781,6 +810,7 @@ impl Launcher {
         let tx = self.mods.tx.clone();
         let home = self.mods.home();
         let java = self.mods.java.clone();
+        let java_pack_target = self.pack_target == modpacks::Target::Java;
         let instance = self
             .selected_instance()
             .map_or_else(|| "Horizon".to_string(), |i| i.name.clone());
@@ -836,6 +866,14 @@ impl Launcher {
                     }
                     modpack = p.kind == PackKind::Modpack;
                     if modpack && p.source == SourceId::Horizon {
+                        if java_pack_target {
+                            return Err(tr(
+                                "Horizon modpacks are made for Rust (Horizon): choose Rust \
+                                 (Horizon) on the Modpacks tab, or choose a Modrinth modpack for \
+                                 Java Edition.",
+                            )
+                            .to_string());
+                        }
                         let pack = horizon::pack::install(&p.id, &progress)?;
                         if let Some(url) = &p.icon {
                             btn_rust_launcher::instances::adopt_icon(
@@ -858,6 +896,19 @@ impl Launcher {
                         let file = installed::fetch_modpack(&*source, &p, &folder, &|f| {
                             progress(&p.title, f)
                         })?;
+                        if java_pack_target {
+                            let instance = btn_rust_launcher::instances_mrpack::import(
+                                &file,
+                                &|line: &str, _: f32| progress(line, 1.),
+                            )?;
+                            if let Some(url) = &p.icon {
+                                btn_rust_launcher::instances::adopt_icon(&instance.home, url);
+                            }
+                            return Ok(trf(
+                                "Imported {pack} as the Minecraft: Java Edition instance {instance}.",
+                                &[("pack", &p.title), ("instance", &instance.name)],
+                            ));
+                        }
                         let log = |line: String| progress(&line, 1.);
                         let pack = modpacks::import_and_port(&file, resources.as_deref(), &log)?;
                         if let Some(url) = &p.icon {
@@ -995,11 +1046,18 @@ impl Launcher {
             .selected_instance()
             .and_then(|i| i.java.as_ref())
             .map(|j| j.target());
-        // Another version or loader: other results, on the page's next draw.
-        if java != self.mods.java {
-            self.mods.asked = false;
-        }
+        let is_java = java.is_some();
+        let changed = java != self.mods.java;
         self.mods.java = java;
+        // Another version or loader (or a Rust profile): other results, on the page's next
+        // draw, from the source that profile's files come from.
+        if changed {
+            self.mods.asked = false;
+            self.mods.source = source_for(self.mods.kind, is_java);
+            self.mods.browse.filters = Default::default();
+            self.mods.browse.open = None;
+            self.mods.picked = None;
+        }
         if !self.mods.loaded || (home.is_some() && self.mods.home != home) {
             self.mods.home = home;
             self.mods.installed = installed::Installed::load(&self.mods.home()).entries;
@@ -1017,7 +1075,7 @@ impl Launcher {
     pub(super) fn mods_set_kind(&mut self, kind: PackKind) {
         if self.mods.kind != kind {
             self.mods.kind = kind;
-            self.mods.source = source_for(kind);
+            self.mods.source = source_for(kind, self.mods.java.is_some());
             // A data pack goes into a world: one may have been made since.
             if kind == PackKind::DataPack {
                 self.mods.read_worlds();
@@ -2002,12 +2060,14 @@ pub(super) fn auto_update(targets: &[AutoTarget]) -> (Vec<String>, Vec<String>) 
     (lines, rebuild)
 }
 
-/// Where a kind's tab searches first: Horizon's registry for mods and shader packs, Modrinth for
-/// the rest.
-fn source_for(kind: PackKind) -> SourceId {
-    match kind {
-        PackKind::Mod | PackKind::Shader => SourceId::Horizon,
-        PackKind::ResourcePack | PackKind::Modpack | PackKind::DataPack => SourceId::Modrinth,
+/// Where a kind's tab searches first: Horizon's registry for a Rust (Horizon) profile, of every
+/// kind it lists (mods, modpacks, resource packs, shader packs and data packs), and Modrinth
+/// for a Java instance's files (shader packs stay Horizon's registry's).
+fn source_for(kind: PackKind, java: bool) -> SourceId {
+    if kind == PackKind::Shader || !java {
+        SourceId::Horizon
+    } else {
+        SourceId::Modrinth
     }
 }
 
@@ -2059,6 +2119,28 @@ fn source_switch(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn horizon_profiles_search_horizon_for_every_kind() {
+        for kind in [
+            PackKind::Mod,
+            PackKind::ResourcePack,
+            PackKind::Modpack,
+            PackKind::Shader,
+            PackKind::DataPack,
+        ] {
+            assert_eq!(source_for(kind, false), SourceId::Horizon, "{kind:?}");
+        }
+        for kind in [
+            PackKind::Mod,
+            PackKind::ResourcePack,
+            PackKind::Modpack,
+            PackKind::DataPack,
+        ] {
+            assert_eq!(source_for(kind, true), SourceId::Modrinth, "{kind:?}");
+        }
+        assert_eq!(source_for(PackKind::Shader, true), SourceId::Horizon);
+    }
 
     #[test]
     fn counts_and_checksums_read_short() {

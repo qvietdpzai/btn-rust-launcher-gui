@@ -468,6 +468,8 @@ struct Launcher {
     pack_open: Option<String>,
     pack_filter: Option<horizon_port_pack::report::Status>,
     pack_busy: bool,
+    /// What a new modpack is imported for: Horizon (Rust) or Minecraft: Java Edition.
+    pack_target: btn_rust_launcher::modpacks::Target,
     pack_log: VecDeque<String>,
     pack_error: Option<String>,
     /// The game starting now plays this pack's profile (its work folder).
@@ -735,6 +737,7 @@ impl Launcher {
             pack_open: None,
             pack_filter: None,
             pack_busy: false,
+            pack_target: btn_rust_launcher::modpacks::Target::Horizon,
             pack_log: VecDeque::new(),
             pack_error: None,
             starting_pack: None,
@@ -1440,6 +1443,7 @@ impl Launcher {
                     }
                 }
                 Msg::PackDone(result) => self.pack_done(result),
+                Msg::PackJava(result) => self.java_pack_done(result),
                 // Old versions log their session; it never reaches the window.
                 Msg::Line(_, line) if line.contains("Session ID is") => {}
                 Msg::Line(job, line) => {

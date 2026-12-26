@@ -1253,5 +1253,12 @@
   "Found by itself in your launcher's folder. Or pick the {version}.jar file.": "Von selbst im Ordner deines Launchers gefunden. Oder wähle die Datei {version}.jar.",
   "Minecraft jar": "Minecraft-Jar",
   "This build of the launcher has no Microsoft sign-in (HORIZON_MSA_CLIENT_ID).": "Diese Launcher-Version hat keine Microsoft-Anmeldung (HORIZON_MSA_CLIENT_ID).",
-  "Offline launcher {version}": "Offline-Launcher {version}"
+  "Offline launcher {version}": "Offline-Launcher {version}",
+  "Get mods from Horizon": "Get mods from Horizon",
+  "Get mods from Horizon opens Horizon's registry on the Mods page for this profile, so its mods, resource packs, shader packs and data packs play with this pack.": "Get mods from Horizon opens Horizon's registry on the Mods page for this profile, so its mods, resource packs, shader packs and data packs play with this pack.",
+  "Horizon modpacks are made for Rust (Horizon): choose Rust (Horizon) on the Modpacks tab, or choose a Modrinth modpack for Java Edition.": "Horizon modpacks are made for Rust (Horizon): choose Rust (Horizon) on the Modpacks tab, or choose a Modrinth modpack for Java Edition.",
+  "Imported {pack} as the Minecraft: Java Edition instance {instance}.": "Imported {pack} as the Minecraft: Java Edition instance {instance}.",
+  "Made the Minecraft: Java Edition instance {name}.": "Made the Minecraft: Java Edition instance {name}.",
+  "Rust (Horizon)": "Rust (Horizon)",
+  "{name} is a Java modpack: importing it for Minecraft: Java Edition.": "{name} is a Java modpack: importing it for Minecraft: Java Edition."
 }
